@@ -11,13 +11,13 @@ Parts that move are children of the car: ``wheel.front.left`` and the other thre
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-from OpenGLContext.bin.showcase.assets import kit, materials, textures, wheels
+from openglcontext_raytrace_demo.assets import kit, materials, textures, wheels
 
 __all__ = ['KINDS', 'CarSpec', 'car']
 

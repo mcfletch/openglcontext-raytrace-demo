@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-
-from OpenGLContext.bin.showcase.assets import gltfcars, kit
 from OpenGLContext.loaders.gltf.writer import SceneNode, write_glb
 from OpenGLContext.scenegraph.appearance import Appearance
 from OpenGLContext.scenegraph.pbrmesh import PBRMesh
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
+
+from openglcontext_raytrace_demo.assets import gltfcars, kit
 
 #: What the car files name, for each of the models the tests stand in for.
 PREFIXES = {'coupe50': 'coupe', 'wagon79': 'estate', 'cargovan75': 'van', 'fullvan75': 'fullvan'}
@@ -124,7 +124,7 @@ class TestTheLamps:
 
 class TestInTheScenes:
     def test_the_bridge_draws_its_cars_from_the_models(self, cars_dir):
-        from OpenGLContext.bin.showcase.bridge import Bridge  # noqa: PLC0415 only these tests build the scene
+        from openglcontext_raytrace_demo.bridge import Bridge
 
         models = gltfcars.CarModels(cars_dir)
         scene = Bridge(detail=0.25, towers=1, omit=['skyline', 'palms', 'people', 'facades'], models=models)
@@ -134,7 +134,7 @@ class TestInTheScenes:
         assert {asset.children[0] for asset in models.made}.__len__() > 4
 
     def test_the_bridge_keeps_the_modelled_cars_out_of_the_static_merge(self, cars_dir):
-        from OpenGLContext.bin.showcase.bridge import Bridge  # noqa: PLC0415 only these tests build the scene
+        from openglcontext_raytrace_demo.bridge import Bridge
 
         models = gltfcars.CarModels(cars_dir)
         Bridge(detail=0.25, towers=1, omit=['skyline', 'palms', 'people', 'facades'], models=models)
@@ -142,7 +142,7 @@ class TestInTheScenes:
             assert asset.children[0].children, 'the loaded group still has its parts'
 
     def test_the_station_keeps_its_underglow_car_and_police_car_procedural(self, cars_dir):
-        from OpenGLContext.bin.showcase.scene import Showcase  # noqa: PLC0415 only these tests build the scene
+        from openglcontext_raytrace_demo.scene import Showcase
 
         models = gltfcars.CarModels(cars_dir)
         scene = Showcase(detail=0.25, towers=1, omit=['people'], models=models)
@@ -151,7 +151,7 @@ class TestInTheScenes:
         assert all(asset in scene.children for asset in models.made)
 
     def test_no_models_draws_the_procedural_cars(self):
-        from OpenGLContext.bin.showcase.bridge import Bridge  # noqa: PLC0415 only these tests build the scene
+        from openglcontext_raytrace_demo.bridge import Bridge
 
         scene = Bridge(detail=0.25, towers=1, omit=['skyline', 'palms', 'people', 'facades'])
         assert scene.models is None

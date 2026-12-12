@@ -12,7 +12,7 @@ from typing import Sequence
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from OpenGLContext.bin.showcase.assets.textures import fbm2
+from openglcontext_raytrace_demo.assets.textures import fbm2
 
 __all__ = ['flower_spray', 'leaf_spray', 'single_leaf']
 

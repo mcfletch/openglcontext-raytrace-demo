@@ -11,9 +11,9 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import build
 from OpenGLContext.scenegraph.surfaces import Geometry
+
+from openglcontext_raytrace_demo import build
 
 __all__ = ['Mast', 'lattice_mast']
 

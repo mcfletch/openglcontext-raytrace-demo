@@ -1,7 +1,7 @@
 """The skyline: towers 300 to 800 metres out with their own lit window grids, neon crowns and aircraft lamps, and lower blocks nearer.
 
 Each tower is a stack of set-back tiers whose four faces read one emissive picture of their windows: floors lit in runs, rooms of
-different brightness and fittings, the tint varying from tower to tower (:func:`~OpenGLContext.bin.showcase.textures.tower_windows`), with
+different brightness and fittings, the tint varying from tower to tower (:func:`~openglcontext_raytrace_demo.textures.tower_windows`), with
 floor slabs across the faces and a parapet and plant on every roof.  The blocks between the site and the towers are built as geometry
 (:mod:`~OpenGLContext.scenegraph.facade`): walls of brick, concrete, render or curtain glazing with reveals, sills and frames round their windows,
 a lit room behind each lit window, balconies, fire escapes, set-backs and roof plant.  A block is built at three levels of detail
@@ -17,13 +17,13 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import build, textures
-from OpenGLContext.bin.showcase.materials import DRY, emissive
 from OpenGLContext.scenegraph import interiors, surfaces
 from OpenGLContext.scenegraph.cells import CellLevels
 from OpenGLContext.scenegraph.facade import FacadeKit, Face, WindowStyle, replay
 from OpenGLContext.scenegraph.surfaces import Geometry
+
+from openglcontext_raytrace_demo import build, textures
+from openglcontext_raytrace_demo.materials import DRY, emissive
 
 __all__ = ['BLOCK_LOOKS', 'LEVEL_DETAILS', 'WALL_MATERIALS', 'BlockLook', 'Tower', 'plan_towers', 'tower_geometry', 'Skyline']
 
@@ -55,7 +55,7 @@ BLOCK_LOOKS: dict[str, BlockLook] = {
 #: The facade detail (:meth:`~OpenGLContext.scenegraph.facade.FacadeKit.add_face`) of each level of a block's chain, finest first: rooms behind the windows
 #: with frames and reveals, a back wall behind each lit window, and one wall with a quad for each window in front of it.
 LEVEL_DETAILS: tuple[int, ...] = (2, 1, -1)
-#: The material of each wall look in :class:`~OpenGLContext.bin.showcase.materials.Materials`.
+#: The material of each wall look in :class:`~openglcontext_raytrace_demo.materials.Materials`.
 WALL_MATERIALS: dict[str, str] = {'brick': 'brick', 'brick_dark': 'brick_dark', 'concrete': 'concrete_wall', 'render': 'render_warm', 'curtain': 'spandrel_glass'}
 #: Storey heights, by the look.
 _FLOOR_HEIGHT = {'glazed': 3.7, 'warehouse': 4.2}
@@ -155,9 +155,8 @@ class Skyline:
 
     # -- towers --------------------------------------------------------------------------
     def _window_material(self, tower: Tower, detail: float) -> Any:
-        from PIL import Image
-
-        from OpenGLContext.scenegraph.imagedata import ImageDataTexture
+        from OpenGLContext.scenegraph.imagedata import ImageDataTexture  # noqa: PLC0415 only this function needs it
+        from PIL import Image  # noqa: PLC0415 only this function needs it
 
         palettes = (((1.0, 0.78, 0.45), (1.0, 0.88, 0.7), (0.75, 0.85, 1.0)), ((1.0, 0.7, 0.4), (0.95, 0.95, 0.85), (1.0, 0.55, 0.3)),
                     ((0.8, 0.9, 1.0), (0.9, 0.95, 1.0), (1.0, 0.85, 0.6)))
@@ -361,10 +360,9 @@ class Skyline:
 
     def _materials(self) -> dict[str, Any]:
         """The material of each role of a facade kit, made once: the wall's is chosen by the kit's look."""
-        from PIL import Image
-
-        from OpenGLContext.scenegraph.imagedata import ImageDataTexture
-        from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
+        from OpenGLContext.scenegraph.imagedata import ImageDataTexture  # noqa: PLC0415 only this function needs it
+        from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial  # noqa: PLC0415 only this function needs it
+        from PIL import Image  # noqa: PLC0415 only this function needs it
 
         m = self.m
         rooms = PhysicalMaterial(baseColor=(0.02, 0.02, 0.02), metallic=0.0, roughness=0.5, emissiveColor=(1.0, 1.0, 1.0), emissiveStrength=2.7,

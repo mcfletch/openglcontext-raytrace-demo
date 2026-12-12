@@ -10,16 +10,15 @@ the stains of the weather, and a stain below each window's sill.  The glass wear
 """
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
+from OpenGLContext.scenegraph.surfaces import Geometry, Maps, merge
 from PIL import Image, ImageDraw, ImageFilter
 
-from OpenGLContext.bin.showcase.bridgemap import _wrapped_distance
-from OpenGLContext.bin.showcase.textures import _grain, _smooth
-from OpenGLContext.scenegraph.surfaces import Geometry, Maps, merge
+from openglcontext_raytrace_demo.bridgemap import _wrapped_distance
+from openglcontext_raytrace_demo.textures import _grain, _smooth
 
 __all__ = ['STYLES', 'FacadeKit', 'Style', 'awning_image', 'boxes', 'build_roof', 'build_wall', 'interior_atlas', 'plain_wall', 'quads', 'wall_maps']
 

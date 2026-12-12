@@ -3,7 +3,7 @@
 Twelve figures are made by ``opengl_people`` (MakeHuman bodies shaped by sliders and dressed in garments of its CC0 packs, rigged to a
 VRM skeleton, written as skinned glTF with Quaternius clips) and kept as ``.glb`` files in a content directory, not in the repository.
 ``opengl_people`` is imported only here and only when a figure is generated; a program that finds the files already generated does not need
-it.  ``python -m OpenGLContext.bin.showcase.assets.figures`` generates the roster and writes ``manifest.json`` beside it, with each file's
+it.  ``python -m openglcontext_raytrace_demo.assets.figures`` generates the roster and writes ``manifest.json`` beside it, with each file's
 SHA-256, size, the recipe it was made from and the licences of the data it holds.
 """
 from __future__ import annotations
@@ -16,7 +16,6 @@ import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-
 from typing import Any, Optional
 
 __all__ = ['FIGURES', 'Figure', 'LICENCES', 'figure_directory', 'figure_path', 'generate', 'main', 'manifest', 'present']

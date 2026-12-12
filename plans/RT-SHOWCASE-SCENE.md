@@ -16,7 +16,7 @@ test frames.  It is modelled on the article's own scenes, not copied from them:
 
 ## The scene: a petrol station at dusk
 
-**Status:** built 2026-12-07 as `oglc-showcase` (`OpenGLContext/bin/showcase/`, `docs/showcase.rst`).
+**Status:** built 2026-12-07 as `oglc-showcase` (`src/openglcontext_raytrace_demo/`, `docs/showcase.rst`).
 
 The first sample (`oglc-forecourt`: a flat plain, a box canopy, a floating price sign, coloured bulbs, a flooded ground) was judged
 against a mood reference, and the scene was redesigned: concrete that is damp and not flooded, a built environment of real
@@ -38,7 +38,7 @@ near view from eye height is the second), a walk through the forecourt at eye he
 
 ## The daytime scene: a highway over a street and a canal
 
-**Status:** built 2026-12-07 as `oglc-bridge` (`OpenGLContext/bin/showcase/bridge*.py`, `docs/showcase.rst#showcase-bridge`) on branch `vk-bridge`.
+**Status:** built 2026-12-07 as `oglc-bridge` (`src/openglcontext_raytrace_demo/bridge*.py`, `docs/showcase.rst#showcase-bridge`) on branch `vk-bridge`.
 
 The article's "under the bridge" shot is a daytime picture of traced global illumination: the underside of a concrete highway and the ground
 under it are out of the sun, and what lights them is what the sun lights beside the opening. The scene is a street and a canal at midday
@@ -58,7 +58,7 @@ panorama, and the same views are drawn with `rayTracedGI` off, on and as the ref
 
 ## The garden scene: a park in the afternoon
 
-**Status:** built 2026-12-07 as `oglc-garden` (`OpenGLContext/bin/showcase/garden*.py`, `docs/showcase.rst#showcase-garden`) on branch `vk-garden`.
+**Status:** built 2026-12-07 as `oglc-garden` (`src/openglcontext_raytrace_demo/garden*.py`, `docs/showcase.rst#showcase-garden`) on branch `vk-garden`.
 
 The article's vegetation shots are a sunlit park: leaves cut against the sky, light through a canopy onto the ground and the people, green bounce light under the
 crown, trees in water. The scene is a promenade across a lawn with flowering borders, palms and broad-leaved trees, a pond, benches, people and a skyline in haze.
@@ -161,7 +161,7 @@ shows it; the showcase scene is assembled from the samples once the steps are in
 6. Traced global illumination.
 7. Pedestrians and cars in the ray scene; coloured shadows through glass; skin.  Cars are in the ray scene.  The pedestrians are animated
    (2026-12-08, branch `vk-people`): `character.population` poses them by distance and view, `routes` walks them along the pavement,
-   promenade and quay with their feet on the ground, and `bin/showcase/cast.py` hands each scene's people to it
+   promenade and quay with their feet on the ground, and `src/openglcontext_raytrace_demo/cast.py` hands each scene's people to it
    ([docs/characters.rst](../docs/characters.rst#characters-population), [docs/showcase.rst](../docs/showcase.rst#showcase-cast)).  A skinned mesh is
    still not in the ray scene: its shadow comes from the shadow maps, in the pose it has, and it is absent from traced reflections, occlusion and
    bounce light.  Putting it there takes a compute pass that writes each due figure's posed vertices and a refit of its bottom level structure,

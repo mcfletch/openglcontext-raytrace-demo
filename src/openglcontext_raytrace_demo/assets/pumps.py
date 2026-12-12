@@ -6,8 +6,8 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
-from OpenGLContext.bin.showcase.assets import kit, materials, textures
-from OpenGLContext.bin.showcase.assets.lamps import _hazard_sticker
+from openglcontext_raytrace_demo.assets import kit, materials, textures
+from openglcontext_raytrace_demo.assets.lamps import _hazard_sticker
 
 __all__ = ['gas_pump', 'newspaper_box', 'vending_machine']
 

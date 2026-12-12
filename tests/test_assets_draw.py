@@ -6,12 +6,13 @@ import pytest
 
 pytest.importorskip('OpenGL.vk')
 
-from OpenGLContext.bin.showcase.assets import cars, props, signs, vegetation  # noqa: E402 after the skip
-from OpenGLContext.bin.showcase.assets.sheet import camera_orientation  # noqa: E402 after the skip
-from OpenGLContext.passes.renderpass import webgpu_pass  # noqa: E402 after the skip
-from OpenGLContext.scenegraph import basenodes  # noqa: E402 after the skip
-from OpenGLContext.testing.glcontext import vulkan_unavailable  # noqa: E402 after the skip
-from OpenGLContext.testing.scenes import drawn_image, scene_context  # noqa: E402 after the skip
+from OpenGLContext.passes.renderpass import webgpu_pass
+from OpenGLContext.scenegraph import basenodes
+from OpenGLContext.testing.glcontext import vulkan_unavailable
+from OpenGLContext.testing.scenes import drawn_image, scene_context
+
+from openglcontext_raytrace_demo.assets import cars, props, signs, vegetation
+from openglcontext_raytrace_demo.assets.sheet import camera_orientation
 
 SIZE = (160, 120)
 

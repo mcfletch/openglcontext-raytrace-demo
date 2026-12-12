@@ -1,17 +1,16 @@
 """Where the bridge scene's plants stand: hedges, drifts of shrubs and the tufts of the lawn.  No GL.
 
-:func:`plant` fills a :class:`~OpenGLContext.bin.showcase.bridgeflora.Flora` for the plan of :mod:`~OpenGLContext.bin.showcase.bridgeplan`.  Tufts are only
+:func:`plant` fills a :class:`~openglcontext_raytrace_demo.bridgeflora.Flora` for the plan of :mod:`~openglcontext_raytrace_demo.bridgeplan`.  Tufts are only
 made where a camera path comes near (:func:`eye_samples`, :func:`tuft_points`), thinning to none with distance, since farther off the lawn's map is the grass.
 """
 from __future__ import annotations
 
-import math
 from collections.abc import Callable, Iterable, Sequence
 
 import numpy as np
 
-from OpenGLContext.bin.showcase import bridgeplan, viaduct
-from OpenGLContext.bin.showcase.bridgeflora import Flora
+from openglcontext_raytrace_demo import bridgeplan, viaduct
+from openglcontext_raytrace_demo.bridgeflora import Flora
 
 __all__ = ['HEDGES', 'DRIFTS', 'eye_samples', 'plant', 'shade_lift', 'shade_span', 'tuft_points']
 
@@ -25,8 +24,9 @@ DRIFTS: tuple[tuple[float, str], ...] = (
 
 def eye_samples(names: Iterable[str], count: int = 41) -> np.ndarray:
     """The eye of each camera path in ``names`` at ``count`` times along it, as an ``(N, 3)`` array."""
-    from OpenGLContext.bin.showcase.main import path_file  # noqa: PLC0415 the path files are the command's
     from OpenGLContext.viewer.camerapath import CameraPath  # noqa: PLC0415 only the samples need it
+
+    from openglcontext_raytrace_demo.main import path_file  # noqa: PLC0415 the path files are the command's
 
     eyes = []
     for name in names:

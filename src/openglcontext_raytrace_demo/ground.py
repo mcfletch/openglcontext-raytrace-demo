@@ -1,20 +1,19 @@
 """The ground: forecourt concrete that falls to the road in slabs, a trench drain, kerbs with a gutter and a crowned asphalt road.
 
-The forecourt is a grid of patches, each a surface over :func:`~OpenGLContext.bin.showcase.layout.ground_height` with a texture
+The forecourt is a grid of patches, each a surface over :func:`~openglcontext_raytrace_demo.layout.ground_height` with a texture
 made for its place (joints, stains, tyre marks, cracks and a repair; ``textures.concrete_apron``), so the concrete is dished
 where water would stand and falls toward the gutter.  The road is laid in patches of one length with the paint continuing
 across them.  No GL.
 """
 from __future__ import annotations
 
-import math
 from typing import Any
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import build, layout, textures
-from OpenGLContext.scenegraph import basenodes, surfaces
+from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.surfaces import Geometry
+
+from openglcontext_raytrace_demo import build, layout, textures
 
 __all__ = ['Ground', 'drain_grate']
 

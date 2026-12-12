@@ -1,8 +1,8 @@
 """The bridge scene: a street and a canal in full sun, with a highway on piers over them.  No GL.
 
-:class:`Bridge` builds the scenegraph from the plan of :mod:`~OpenGLContext.bin.showcase.bridgeplan`, the deck and piers of
-:mod:`~OpenGLContext.bin.showcase.viaduct`, the maps of :mod:`~OpenGLContext.bin.showcase.bridgemap`, the buildings of
-:mod:`~OpenGLContext.bin.showcase.daytown` and the content of :mod:`~OpenGLContext.bin.showcase.assets`, and holds the nodes its keys change: the
+:class:`Bridge` builds the scenegraph from the plan of :mod:`~openglcontext_raytrace_demo.bridgeplan`, the deck and piers of
+:mod:`~openglcontext_raytrace_demo.viaduct`, the maps of :mod:`~openglcontext_raytrace_demo.bridgemap`, the buildings of
+:mod:`~openglcontext_raytrace_demo.daytown` and the content of :mod:`~openglcontext_raytrace_demo.assets`, and holds the nodes its keys change: the
 sun, the sky, the haze and the weather.  The underside of the highway and the ground beneath it are not reached by the sun; what lights them is
 what the sun lights beside them, which is what ``rayTracedGI`` gathers.  :meth:`Bridge.press` applies a key to those nodes and to the context's definition.
 """
@@ -13,15 +13,27 @@ from collections.abc import Iterable
 from typing import Any, ClassVar
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import (
-    bridgedecals, bridgedress, bridgeflora, bridgemap, bridgeplan, bridgeplanting, bridgewalks, build, daytown, flatten, textures, viaduct)
-from OpenGLContext.bin.showcase.cast import Cast, routes_of
-from OpenGLContext.bin.showcase.materials import LIGHT_THRESHOLD, Materials, paint
 from OpenGLContext.scenegraph import basenodes, dusksky, surfaces
 from OpenGLContext.scenegraph.fog import Fog
 from OpenGLContext.scenegraph.water import BREEZE, water_surface
 from OpenGLContext.scenegraph.weather import Weather
+
+from openglcontext_raytrace_demo import (
+    bridgedecals,
+    bridgedress,
+    bridgeflora,
+    bridgemap,
+    bridgeplan,
+    bridgeplanting,
+    bridgewalks,
+    build,
+    daytown,
+    flatten,
+    textures,
+    viaduct,
+)
+from openglcontext_raytrace_demo.cast import Cast, routes_of
+from openglcontext_raytrace_demo.materials import LIGHT_THRESHOLD, Materials, paint
 
 __all__ = ['Bridge', 'CLOTH_ALBEDO', 'SITTERS', 'SKY_WIDTH', 'SUN_AZIMUTH', 'TIMES', 'texture_peak']
 
@@ -35,7 +47,7 @@ SKY_WIDTH = 2048
 EXTENT = 150.0
 #: The ground, the canal and the quay run to this x each way, beyond the street's textured length.
 REACH = 900.0
-#: The benches that have someone sitting on them: the index in :func:`~OpenGLContext.bin.showcase.bridgeplan.benches` and the roster figure.
+#: The benches that have someone sitting on them: the index in :func:`~openglcontext_raytrace_demo.bridgeplan.benches` and the roster figure.
 SITTERS = ((5, 8), (7, 14))
 #: The brightest a figure's cloth and skin may be, as the 95th percentile of the linear colour of the material's texture: a texture whose brightest places are above this wears a
 #: factor that brings them to it, since the full sun on a white shirt or a pale coat is white on the screen, with a halo of bloom.
@@ -89,12 +101,12 @@ class Bridge:
     }
 
     def __init__(self, detail: float = 1.0, seed: int = 1, *, traffic: bool = True, omit: Iterable[str] = (), time: int = 0, towers: int = 16, models: Any = None) -> None:
-        from OpenGLContext.scenegraph.hdrbackground import HDRBackground
+        from OpenGLContext.scenegraph.hdrbackground import HDRBackground  # noqa: PLC0415 only this function needs it
 
         self.detail = detail
         self.seed = seed
         self.traffic = traffic
-        #: The :class:`~OpenGLContext.bin.showcase.assets.gltfcars.CarModels` the cars are drawn from where they have a model, or None for the procedural cars.
+        #: The :class:`~openglcontext_raytrace_demo.assets.gltfcars.CarModels` the cars are drawn from where they have a model, or None for the procedural cars.
         self.models = models
         self.models_made: list[Any] = models.made if models is not None else []
         self.omit = frozenset(omit)
@@ -132,7 +144,7 @@ class Bridge:
         self._buildings(towers)
         self._populate()
         self._planting()
-        #: The people, animated: standing, talking, sitting and walking the lines of :data:`~OpenGLContext.bin.showcase.bridgewalks.WALKS`.
+        #: The people, animated: standing, talking, sitting and walking the lines of :data:`~openglcontext_raytrace_demo.bridgewalks.WALKS`.
         self.cast = Cast(routes_of(bridgewalks.WALKS),
                          ground=lambda x, z: np.array([bridgeplan.ground_height(float(v)) for v in z]))
         self.cast.adopt(self.placed + self.moving)
@@ -165,8 +177,9 @@ class Bridge:
     @staticmethod
     def viewpoint(name: str, seconds: float = 0.0) -> Any:
         """A ``Viewpoint`` at the eye of the camera path ``name`` at ``seconds``, facing what the path looks at."""
-        from OpenGLContext.bin.showcase.main import path_file  # noqa: PLC0415 the path files are the command's
         from OpenGLContext.viewer.camerapath import CameraPath  # noqa: PLC0415 only the viewpoint needs it
+
+        from openglcontext_raytrace_demo.main import path_file  # noqa: PLC0415 the path files are the command's
 
         eye, yaw, pitch = CameraPath.read(path_file(name)).pose_at(seconds)
         return Bridge._facing(eye, yaw, pitch, name)
@@ -228,7 +241,7 @@ class Bridge:
         add('foam', bridgedress.decal_material(bridgedecals.wake(4), 0.9))
         add('rail_steel', surfaces.pbr_material(surfaces.brushed_metal(256, (0.62, 0.64, 0.66), 0.4), roughness=1.0, metallic=1.0))
         add('lamp_post', paint((0.05, 0.06, 0.06), 0.4, 0.6))
-        m['galvanised']  # noqa: B018 made now so the first use is not a pause
+        m['galvanised']
 
     # -- the ground --------------------------------------------------------------------
     def _strip(self, material: Any, points: list[tuple[float, float]], repeat: tuple[float, float], *, x0: float = -REACH, x1: float = REACH) -> Any:
@@ -365,7 +378,7 @@ class Bridge:
 
     # -- the quay and the promenade ----------------------------------------------------
     def _quay(self) -> None:
-        """The quay: a wall of limestone with a wet course, its coping, and the steps, rings, bollards and boats of :mod:`~OpenGLContext.bin.showcase.bridgedress`."""
+        """The quay: a wall of limestone with a wet course, its coping, and the steps, rings, bollards and boats of :mod:`~openglcontext_raytrace_demo.bridgedress`."""
         plan = bridgeplan
         kit = build.Kit()
         wall = [(plan.BED, plan.WATER_LEVEL - 0.4, self.m['wall_deep'], 5.4), (plan.WATER_LEVEL - 0.4, plan.WATER_LEVEL + 0.6, self.m['wall_waterline'], 1.0),
@@ -486,7 +499,7 @@ class Bridge:
         return asset
 
     def _populate(self) -> None:
-        from OpenGLContext.bin.showcase.assets import gltfcars, lamps, people, props, vegetation
+        from openglcontext_raytrace_demo.assets import gltfcars, lamps, people, props, vegetation  # noqa: PLC0415 only this function needs it
 
         plan = bridgeplan
         rng = self.rng

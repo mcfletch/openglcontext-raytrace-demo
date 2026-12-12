@@ -15,14 +15,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
-
-from OpenGLContext.bin.showcase import build
-from OpenGLContext.bin.showcase.assets import kit
 from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.imagedata import ImageDataTexture
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
 from OpenGLContext.scenegraph.surfaces import Geometry, Maps
+from PIL import Image, ImageDraw, ImageFilter
+
+from openglcontext_raytrace_demo import build
+from openglcontext_raytrace_demo.assets import kit
 
 __all__ = ['Flora', 'LEAF_TINTS', 'LawnField', 'Species', 'SPECIES', 'blades', 'cards', 'hedge_maps', 'lawn_detail_maps', 'leaf_material', 'lawn_maps', 'sprig_image']
 

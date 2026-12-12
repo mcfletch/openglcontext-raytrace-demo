@@ -2,8 +2,8 @@
 
 .. code-block:: console
 
-   $ python -m OpenGLContext.bin.showcase.assets.sheet "cars.car('lowrider', paint='#9c1c2a')" -o car.png
-   $ python -m OpenGLContext.bin.showcase.assets.sheet --family props -o props.png
+   $ python -m openglcontext_raytrace_demo.assets.sheet "cars.car('lowrider', paint='#9c1c2a')" -o car.png
+   $ python -m openglcontext_raytrace_demo.assets.sheet --family props -o props.png
 
 The expression is evaluated with the asset modules (``cars``, ``vegetation``, ``people``, ``props``, ``signs``) in scope and
 answers an asset, or a list of assets that are set side by side.  The three cameras are a close three-quarter view
@@ -124,9 +124,9 @@ def layout(assets: Sequence[Any], gap: float = 2.5) -> tuple[list[tuple[float, f
 
 
 def _wanted_assets(expression: str) -> list[Any]:
-    from OpenGLContext.bin.showcase.assets import cars, people, props, signs, vegetation
+    from openglcontext_raytrace_demo.assets import cars, people, props, signs, vegetation  # noqa: PLC0415 only this function needs it
     scope = dict(cars=cars, vegetation=vegetation, people=people, props=props, signs=signs, np=np, math=math)
-    result = eval(expression, scope)  # noqa: S307 a developer's own command line, as `python -c` is
+    result = eval(expression, scope)
     return list(result) if isinstance(result, (list, tuple)) else [result]
 
 
@@ -135,12 +135,12 @@ def render_sheet(assets: Sequence[Any], output: str, *, shot_size: tuple[int, in
                  sun: float = 1.0, only: Optional[str] = None, views: Sequence[Shot] = (),
                  focus: Optional[int] = None, foci: Sequence[int] = (), rays: bool = True, arrange: bool = True) -> list[str]:
     """Render ``assets`` side by side from the three cameras into the PNG ``output``; the names of the shots, in order."""
-    from PIL import Image
+    from OpenGLContext.scenegraph import basenodes  # noqa: PLC0415 only this function needs it
+    from OpenGLContext.scenegraph.hdrbackground import HDRBackground  # noqa: PLC0415 only this function needs it
+    from OpenGLContext.testing.scenes import drawn_image, scene_context  # noqa: PLC0415 only this function needs it
+    from PIL import Image  # noqa: PLC0415 only this function needs it
 
-    from OpenGLContext.bin.showcase.assets import materials
-    from OpenGLContext.scenegraph import basenodes
-    from OpenGLContext.scenegraph.hdrbackground import HDRBackground
-    from OpenGLContext.testing.scenes import drawn_image, scene_context
+    from openglcontext_raytrace_demo.assets import materials  # noqa: PLC0415 only this function needs it
 
     offsets, low, high = layout(assets)
     if not arrange:
@@ -162,7 +162,7 @@ def render_sheet(assets: Sequence[Any], output: str, *, shot_size: tuple[int, in
     if only:
         shots = [s for s in shots if s.name == only]
     # the ground is a big flat quad on the asphalt material
-    from OpenGLContext.scenegraph.pbrmesh import PBRMesh
+    from OpenGLContext.scenegraph.pbrmesh import PBRMesh  # noqa: PLC0415 only this function needs it
     half = 300.0
     ground_mesh = PBRMesh(
         positions=np.array([[-half, 0, -half], [half, 0, -half], [half, 0, half], [-half, 0, half]], 'f'),

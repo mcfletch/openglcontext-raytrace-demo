@@ -2,9 +2,9 @@
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase import bridgefacade as facade
-from OpenGLContext.bin.showcase import daytown
-from OpenGLContext.bin.showcase.materials import Materials
+from openglcontext_raytrace_demo import bridgefacade as facade
+from openglcontext_raytrace_demo import daytown
+from openglcontext_raytrace_demo.materials import Materials
 
 STYLE = facade.STYLES['brick']
 

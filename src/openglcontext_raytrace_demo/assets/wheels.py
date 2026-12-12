@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 
-from OpenGLContext.bin.showcase.assets import kit
+from openglcontext_raytrace_demo.assets import kit
 
 __all__ = ['bicycle_wheel', 'brake', 'rim', 'tyre', 'wheel']
 

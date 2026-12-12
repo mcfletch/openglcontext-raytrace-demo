@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import logging
 import sys
-from pathlib import Path
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any, Optional
 
 __all__ = ['PATHS', 'arguments', 'car_models', 'main', 'path_file', 'play']
@@ -22,10 +22,10 @@ _DIRECTORY = Path(__file__).parent / 'paths'
 
 
 def car_models(directory: Optional[str]) -> Any:
-    """The :class:`~OpenGLContext.bin.showcase.assets.gltfcars.CarModels` of ``directory``, or None where no directory is named."""
+    """The :class:`~openglcontext_raytrace_demo.assets.gltfcars.CarModels` of ``directory``, or None where no directory is named."""
     if not directory:
         return None
-    from OpenGLContext.bin.showcase.assets.gltfcars import CarModels  # noqa: PLC0415 only a run that names a directory reads the files
+    from openglcontext_raytrace_demo.assets.gltfcars import CarModels  # noqa: PLC0415 only a run that names a directory reads the files
 
     return CarModels(directory)
 
@@ -40,7 +40,8 @@ def build_parser() -> Any:
     import argparse  # noqa: PLC0415 only the command parses arguments
 
     from OpenGLContext import apioption  # noqa: PLC0415 kept with the command line
-    from OpenGLContext.bin.showcase.scene import Showcase  # noqa: PLC0415 kept with the command line
+
+    from openglcontext_raytrace_demo.scene import Showcase  # noqa: PLC0415 kept with the command line
 
     keys = Showcase.help() + '\n  1 2 3 -- play the crane, walk and drive camera paths; 0 stops'
     parser = argparse.ArgumentParser(prog='oglc-showcase', description=(__doc__ or '').split('\n\n')[0], epilog='keys:\n' + keys,
@@ -102,12 +103,12 @@ def play(options: Any, fields: dict[str, Any], make_scene: Callable[[], Any], pa
     ``options`` carries ``size``, ``at``, ``path`` and ``loop``; the scene has ``children``, ``routes``, ``press`` and ``KEYS``.  ``setup`` is called with the
     scene once it is built and the context's definition.  This is what ``oglc-showcase``, ``oglc-bridge`` and ``oglc-garden`` run.  A scene with a ``start(context)`` method has it called once the scene is in the context.
     """
-    from OpenGLContext import apioption, gcpacing
-    from OpenGLContext.context import Context as BaseContext
-    from OpenGLContext.contextdefinition import ContextDefinition
-    from OpenGLContext.events import systemtime
-    from OpenGLContext.scenegraph import basenodes
-    from OpenGLContext.viewer.camerapath import CameraPath
+    from OpenGLContext import apioption, gcpacing  # noqa: PLC0415 only this function needs it
+    from OpenGLContext.context import Context as BaseContext  # noqa: PLC0415 only this function needs it
+    from OpenGLContext.contextdefinition import ContextDefinition  # noqa: PLC0415 only this function needs it
+    from OpenGLContext.events import systemtime  # noqa: PLC0415 only this function needs it
+    from OpenGLContext.scenegraph import basenodes  # noqa: PLC0415 only this function needs it
+    from OpenGLContext.viewer.camerapath import CameraPath  # noqa: PLC0415 only this function needs it
 
     width, height = (int(part) for part in options.size.lower().split('x'))
     still = None
@@ -205,7 +206,7 @@ def play(options: Any, fields: dict[str, Any], make_scene: Callable[[], Any], pa
 def main(argv: Optional[list[str]] = None) -> int:
     """Open the showcase in a window; ``--help`` prints the keys and exits."""
     options = arguments(argv)
-    from OpenGLContext.bin.showcase.scene import Showcase
+    from openglcontext_raytrace_demo.scene import Showcase  # noqa: PLC0415 only this function needs it
 
     def setup(showcase: Showcase, definition: Any) -> None:
         if options.rain:

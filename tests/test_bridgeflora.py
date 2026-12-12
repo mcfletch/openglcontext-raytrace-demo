@@ -2,8 +2,8 @@
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase import bridgeflora as flora
-from OpenGLContext.bin.showcase import bridgeplanting as planting
+from openglcontext_raytrace_demo import bridgeflora as flora
+from openglcontext_raytrace_demo import bridgeplanting as planting
 
 
 class TestPictures:

@@ -3,7 +3,7 @@
     python scripts/gpu_pass_profile.py OUT.json [showcase arguments]
 
 Runs ``oglc-showcase`` (or the command named by ``GPU_PROFILE_MAIN``: ``main``, ``garden_main`` or ``bridge_main`` of
-``OpenGLContext.bin.showcase``) with a timestamp written around every render and compute pass of the frame and after every draw call of
+``openglcontext_raytrace_demo``) with a timestamp written around every render and compute pass of the frame and after every draw call of
 the passes named by ``GPU_PROFILE_DETAIL``.  The fragment shader invocations, vertices and triangles of those passes are counted
 with a pipeline statistics query.  After ``GPU_PROFILE_SETTLE`` seconds of frames (20 by default) it measures ``GPU_PROFILE_SECONDS``
 of them (20), prints the table and writes ``OUT.json``.  The milliseconds are those of one frame that draws the view: the frames that drew one
@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import collections
 import contextlib
+import functools
 import importlib
 import json
 import os
@@ -32,7 +33,6 @@ from typing import Any, Optional
 
 import numpy as np
 from OpenGL import vk
-
 from OpenGLContext.atomicfiles import staged_file
 from OpenGLContext.backends.vulkan import device as vulkan_device
 from OpenGLContext.context import Context
@@ -52,9 +52,20 @@ def number(name: str, default: float) -> float:
     return float(os.environ.get(name, default))
 
 
-SETTLE = number('GPU_PROFILE_SETTLE', 20)
-SECONDS = number('GPU_PROFILE_SECONDS', 20)
-DETAIL = set(os.environ.get('GPU_PROFILE_DETAIL', 'encode_lit_gbuffer,encode_prepass').split(','))
+def settle() -> float:
+    """The seconds of frames before measuring starts."""
+    return number('GPU_PROFILE_SETTLE', 20)
+
+
+def seconds() -> float:
+    """The seconds measured."""
+    return number('GPU_PROFILE_SECONDS', 20)
+
+
+@functools.cache
+def detail() -> frozenset[str]:
+    """The names of the passes whose draw calls are timed."""
+    return frozenset(os.environ.get('GPU_PROFILE_DETAIL', 'encode_lit_gbuffer,encode_prepass').split(','))
 
 
 class Pools:
@@ -246,7 +257,7 @@ def install_pass(method: str) -> None:
         who = '%s.%s' % (os.path.basename(caller.co_filename)[:-3], caller.co_name)
         pools = self.profile_pools
         first = stamp(self)
-        detailed = method == 'render_pass' and caller.co_name in DETAIL and len(pools.counted) < STATISTICS_SLOTS
+        detailed = method == 'render_pass' and caller.co_name in detail() and len(pools.counted) < STATISTICS_SLOTS
         with original(self, *args, **named) as encoder:
             encoder.profile_names = []
             encoder.profile_ends = None
@@ -368,10 +379,10 @@ def install_clock(output: str) -> None:
         path_started = getattr(self, 'started', None)
         if not started and (path_started is not None or not hasattr(self, 'started')):
             started.append(now)
-        if result and started and now - started[0] > SETTLE:
+        if result and started and now - started[0] > settle():
             PROFILES.measuring = True
             drawn.append(now)
-            if now - drawn[0] > SECONDS:
+            if now - drawn[0] > seconds():
                 finish(output, np.diff(np.array(drawn)) * 1000.0)
         return result
 
@@ -407,7 +418,7 @@ def main() -> int:
     install_pipelines()
     install_calls()
     install_clock(output)
-    showcase = importlib.import_module('OpenGLContext.bin.showcase.' + os.environ.get('GPU_PROFILE_MAIN', 'main'))
+    showcase = importlib.import_module('openglcontext_raytrace_demo.' + os.environ.get('GPU_PROFILE_MAIN', 'main'))
     return int(showcase.main(sys.argv[2:]) or 0)
 
 

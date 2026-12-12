@@ -15,11 +15,10 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Optional
 
 import numpy as np
-
 from OpenGLContext.scenegraph import basenodes, natural
 from OpenGLContext.scenegraph.pbrmesh import PBRMesh
 from OpenGLContext.scenegraph.surfaces import Geometry, merge
@@ -732,7 +731,7 @@ class Asset(basenodes.Transform):
     triangle count and ``material_names`` the registry names of the materials it is drawn with, for marking
     some of them wettable or not.  ``model`` is the ``CharacterModel`` of an asset that is a skinned figure, else None;
     ``activity`` is what that figure is doing (``'stand'``, ``'walk'``, ``'sit'``, ``'cycle'`` ...), which a scene's
-    :class:`~OpenGLContext.bin.showcase.cast.Cast` animates it by, and ``figure`` the name of its roster entry.
+    :class:`~openglcontext_raytrace_demo.cast.Cast` animates it by, and ``figure`` the name of its roster entry.
     """
 
     lights: list[Any]
@@ -788,7 +787,7 @@ class Template:
                  rotation: Point = (0.0, 1.0, 0.0, 0.0), light_scale: float = 1.0,
                  **light_changes: Any) -> Asset:
         """A new asset sharing this template's meshes.  Lights are new nodes; ``light_scale`` multiplies each one's intensity."""
-        from OpenGLContext.bin.showcase.assets import materials  # noqa: PLC0415 materials import this module
+        from openglcontext_raytrace_demo.assets import materials  # noqa: PLC0415 materials import this module
         asset = Asset(translation=tuple(translation), rotation=tuple(rotation))
         asset.bounds = self.bounds
         asset.triangles = self.triangles
@@ -881,7 +880,7 @@ class Builder:
 
 
 def _mesh(geometry: Geometry, material: str) -> PBRMesh:
-    from OpenGLContext.bin.showcase.assets import materials  # noqa: PLC0415 materials import this module
+    from openglcontext_raytrace_demo.assets import materials  # noqa: PLC0415 materials import this module
     mesh = PBRMesh(positions=geometry.positions, normals=geometry.normals, texcoords=geometry.texcoords,
                    tangents=geometry.tangents, indices=geometry.indices, solid=materials.is_solid(material), unique=True)
     # An opaque mesh is kept in the Vulkan pass's static store (docs/vulkan.rst#vulkan-static-store); instances share the one node, so it is

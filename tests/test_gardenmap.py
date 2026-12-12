@@ -1,8 +1,8 @@
-"""The garden's plant pictures (``bin/showcase/gardenmap.py``): leaves with veins and variation, flowers, cut out by their alpha."""
+"""The garden's plant pictures (``gardenmap.py``): leaves with veins and variation, flowers, cut out by their alpha."""
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase import gardenmap
+from openglcontext_raytrace_demo import gardenmap
 
 
 @pytest.fixture(scope='module')

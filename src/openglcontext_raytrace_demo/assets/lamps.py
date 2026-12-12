@@ -7,7 +7,7 @@ from collections.abc import Sequence
 import numpy as np
 from PIL import Image, ImageDraw
 
-from OpenGLContext.bin.showcase.assets import kit, materials, textures
+from openglcontext_raytrace_demo.assets import kit, materials, textures
 
 __all__ = ['cable_span', 'pole_with_wires', 'security_floodlight', 'street_lamp', 'traffic_light']
 

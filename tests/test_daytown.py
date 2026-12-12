@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase import bridgemap, daytown
+from openglcontext_raytrace_demo import bridgemap, daytown
 
 
 class TestRows:

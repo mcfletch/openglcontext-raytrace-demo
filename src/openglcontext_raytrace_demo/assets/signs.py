@@ -2,7 +2,7 @@
 
 Neon lettering is real geometry: the outlines of a TrueType font's glyphs, read with ``fontTools`` and flattened, are swept into glowing
 tubes (:func:`neon_sign`), so a letter has the roundness, the highlights and the hot core of a bent glass tube, with the stand-offs and the dark
-backing a sign has.  The tyre is the car tyre of :mod:`~OpenGLContext.bin.showcase.assets.wheels` at five times the size, hung on a steel hoop.
+backing a sign has.  The tyre is the car tyre of :mod:`~openglcontext_raytrace_demo.assets.wheels` at five times the size, hung on a steel hoop.
 """
 from __future__ import annotations
 
@@ -12,10 +12,10 @@ from functools import lru_cache
 from typing import Any
 
 import numpy as np
+from OpenGLContext.scenegraph import lettering
 from PIL import Image, ImageDraw
 
-from OpenGLContext.bin.showcase.assets import kit, materials, textures, wheels
-from OpenGLContext.scenegraph import lettering
+from openglcontext_raytrace_demo.assets import kit, materials, textures, wheels
 
 __all__ = ['arrow_sign', 'gas_tower', 'glyph_paths', 'lattice_mast', 'neon_sign', 'price_sign', 'tyre_sign']
 

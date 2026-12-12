@@ -12,9 +12,8 @@ from functools import lru_cache
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
-
 from OpenGLContext.scenegraph.surfaces import Maps
+from PIL import Image, ImageDraw, ImageFont
 
 __all__ = [
     'Maps', 'asphalt_maps', 'bark_rings_maps', 'clamp01', 'concrete_maps', 'fbm2', 'frond_image', 'grass_image', 'leaf_cluster_image',

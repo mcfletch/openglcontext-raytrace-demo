@@ -1,6 +1,6 @@
 """The people of a showcase scene, animated: who stands, talks, sits and walks where, and how the engine's population carries them.
 
-A scene places its people with :func:`~OpenGLContext.bin.showcase.assets.people.pedestrian`, which tags each asset with what it is
+A scene places its people with :func:`~openglcontext_raytrace_demo.assets.people.pedestrian`, which tags each asset with what it is
 doing (``asset.activity``).  A :class:`Cast` takes the tagged assets of a scene and gives each its clips:
 
 * ``stand`` plays ``Idle_Loop``, ``wait`` ``Idle_Talking_Loop``, ``sit`` ``Sitting_Idle_Loop`` (``Sitting_Talking_Loop`` for every third
@@ -22,7 +22,6 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, Optional
 
 import numpy as np
-
 from OpenGLContext import entropy
 from OpenGLContext.character import gaitmeasure
 from OpenGLContext.character.animationlod import AnimationLOD, PoseSchedule, ViewCone

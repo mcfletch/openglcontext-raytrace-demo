@@ -6,7 +6,7 @@ import math
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase.assets import kit
+from openglcontext_raytrace_demo.assets import kit
 
 
 def finite(geometry):

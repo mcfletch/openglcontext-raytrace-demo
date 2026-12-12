@@ -1,7 +1,7 @@
 """The showcase scene: a petrol station at dusk beside a road, with a skyline behind it.  No GL.
 
 :class:`Showcase` builds the scenegraph, from the ground, the station, the signs and the skyline of this package and the content
-of :mod:`~OpenGLContext.bin.showcase.assets`, and holds the nodes the keys change: the weather, the fog, the sky and the lamps.
+of :mod:`~openglcontext_raytrace_demo.assets`, and holds the nodes the keys change: the weather, the fog, the sky and the lamps.
 :meth:`Showcase.press` applies a key to those nodes and to the context's definition.  Two cars drive the road on
 ``TimeSensor`` and ``PositionInterpolator`` routes, which :attr:`Showcase.routes` lists for the window to add to its scenegraph.
 """
@@ -12,14 +12,14 @@ from collections.abc import Iterable
 from typing import Any, ClassVar
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import build, flatten, ground, layout, signs, skyline, station
-from OpenGLContext.bin.showcase.cast import Cast, routes_of
-from OpenGLContext.bin.showcase.materials import LIGHT_THRESHOLD, Materials
 from OpenGLContext.scenegraph import basenodes, dusksky, surfaces
 from OpenGLContext.scenegraph.fog import Fog
 from OpenGLContext.scenegraph.weather import Weather
 from OpenGLContext.scenegraph.weathersky import WeatherSky
+
+from openglcontext_raytrace_demo import build, flatten, ground, layout, signs, skyline, station
+from openglcontext_raytrace_demo.cast import Cast, routes_of
+from openglcontext_raytrace_demo.materials import LIGHT_THRESHOLD, Materials
 
 __all__ = ['DUSK_SKY', 'Showcase', 'TIMES']
 
@@ -63,12 +63,12 @@ class Showcase:
     }
 
     def __init__(self, detail: float = 1.0, seed: int = 1, *, towers: int = 14, traffic: bool = True, omit: Iterable[str] = (), models: Any = None) -> None:
-        from OpenGLContext.scenegraph.hdrbackground import HDRBackground
+        from OpenGLContext.scenegraph.hdrbackground import HDRBackground  # noqa: PLC0415 only this function needs it
 
         self.detail = detail
         self.seed = seed
         self.traffic = traffic
-        #: The :class:`~OpenGLContext.bin.showcase.assets.gltfcars.CarModels` the cars are drawn from where they have a model, or None for the procedural cars.
+        #: The :class:`~openglcontext_raytrace_demo.assets.gltfcars.CarModels` the cars are drawn from where they have a model, or None for the procedural cars.
         self.models = models
         self.models_made: list[Any] = models.made if models is not None else []
         #: Parts of the scene to leave out, for measuring what each costs: 'litter', 'midrise', 'people', 'planters', 'sway'.
@@ -100,7 +100,7 @@ class Showcase:
             self.children += part.nodes
         self.children += self.station.lights + self.signs.lights
         self._populate()
-        #: The people, animated: standing, talking, sitting and walking the routes of :data:`~OpenGLContext.bin.showcase.layout.WALKS`.
+        #: The people, animated: standing, talking, sitting and walking the routes of :data:`~openglcontext_raytrace_demo.layout.WALKS`.
         self.cast = Cast(routes_of(layout.WALKS),
                          ground=lambda x, z: np.array([layout.ground_height(float(a), float(b)) for a, b in zip(x, z, strict=True)]))
         self.cast.adopt(self.placed)
@@ -110,8 +110,9 @@ class Showcase:
     def viewpoint(name: str, seconds: float = 0.0) -> Any:
         """A ``Viewpoint`` at the eye of the camera path ``name`` at ``seconds``, facing what the path looks at."""
         from OpenGLContext import quaternion  # noqa: PLC0415 only the viewpoint needs it
-        from OpenGLContext.bin.showcase.main import path_file  # noqa: PLC0415 the path files are the command's
         from OpenGLContext.viewer.camerapath import CameraPath  # noqa: PLC0415 only the viewpoint needs it
+
+        from openglcontext_raytrace_demo.main import path_file  # noqa: PLC0415 the path files are the command's
 
         eye, yaw, pitch = CameraPath.read(path_file(name)).pose_at(seconds)
         turn = quaternion.fromXYZR(0, 1, 0, yaw) * quaternion.fromXYZR(1, 0, 0, pitch)
@@ -149,7 +150,7 @@ class Showcase:
         return asset
 
     def _populate(self) -> None:
-        from OpenGLContext.bin.showcase.assets import gltfcars, people, props, vegetation
+        from openglcontext_raytrace_demo.assets import gltfcars, people, props, vegetation  # noqa: PLC0415 only this function needs it
 
         # pumps on the islands, one each side of each end, facing the cars
         for k, (x, z, _) in enumerate(self.station.pump_places):

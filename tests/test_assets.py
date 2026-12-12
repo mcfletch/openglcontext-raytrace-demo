@@ -6,8 +6,8 @@ import os
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase.assets import cars, figures, materials, people, props, signs, vegetation
-from OpenGLContext.bin.showcase.assets.kit import Asset
+from openglcontext_raytrace_demo.assets import cars, figures, materials, people, props, signs, vegetation
+from openglcontext_raytrace_demo.assets.kit import Asset
 
 #: (name, a function making the asset, the triangle budget).  A budget is the number the brief gives for the family.
 CASES = [

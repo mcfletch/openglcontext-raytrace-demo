@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase import bridgeplan, viaduct
+from openglcontext_raytrace_demo import bridgeplan, viaduct
 
 
 def _edges(geometry):

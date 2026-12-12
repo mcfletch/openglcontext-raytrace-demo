@@ -1,7 +1,7 @@
 """The highway viaduct's geometry: deck sections swept along z, piers with cap beams and bearings, guard rails, expansion joints and down pipes.
 
 Every function answers :class:`~OpenGLContext.scenegraph.surfaces.Geometry` in world space for the caller to give a material and gather
-in a :class:`~OpenGLContext.bin.showcase.build.Kit`.  :func:`in_deck_shadow` answers whether the deck's sections stand between a point and the sun,
+in a :class:`~openglcontext_raytrace_demo.build.Kit`.  :func:`in_deck_shadow` answers whether the deck's sections stand between a point and the sun,
 for placing what should be in shade.  No GL.
 """
 from __future__ import annotations
@@ -10,10 +10,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import bridgeplan
 from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.surfaces import Geometry
+
+from openglcontext_raytrace_demo import bridgeplan
 
 __all__ = ['BEARING_HEIGHT', 'JOINT_WIDTH', 'PierBent', 'Underside', 'cable_tray', 'deck_outline', 'down_pipe', 'expansion_joint', 'guard_rail', 'in_deck_shadow',
            'pier_bent', 'prism_along_z', 'underside']

@@ -16,12 +16,12 @@ from collections.abc import Callable
 from typing import Any, Optional
 
 import numpy as np
-from PIL import Image
-
-from OpenGLContext.bin.showcase.assets import textures
 from OpenGLContext.scenegraph import basenodes, surfaces
 from OpenGLContext.scenegraph.imagedata import ImageDataTexture
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial, srgb_to_linear
+from PIL import Image
+
+from openglcontext_raytrace_demo.assets import textures
 
 __all__ = ['appearance', 'hex_colour', 'is_blended', 'is_solid', 'material', 'names', 'register', 'image_material']
 
@@ -222,7 +222,7 @@ def _tyre_sidewall() -> PhysicalMaterial:
 
 def _sidewall_picture() -> surfaces.Maps:
     """Rubber with raised lettering and a pale ring, 1024 by 128: u goes round the tyre and v across its side."""
-    from PIL import ImageDraw
+    from PIL import ImageDraw  # noqa: PLC0415 only this function needs it
     rows, columns = 128, 1024
     rubber = textures.rubber_maps(columns, 5, 0.04)
     height = rubber.height[:rows, :columns].copy()

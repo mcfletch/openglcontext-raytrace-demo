@@ -6,7 +6,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
-from OpenGLContext.bin.showcase.assets import kit, materials, textures, wheels
+from openglcontext_raytrace_demo.assets import kit, materials, textures, wheels
 
 __all__ = [
     'air_conditioner_unit', 'bench', 'bollard', 'bus_shelter', 'dumpster', 'fire_hydrant', 'pallet_stack', 'road_sign', 'traffic_cone', 'trash_can',

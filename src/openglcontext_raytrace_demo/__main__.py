@@ -1,6 +1,6 @@
-"""``python -m OpenGLContext.bin.showcase`` runs ``oglc-showcase``."""
+"""``python -m openglcontext_raytrace_demo`` runs ``oglc-showcase``."""
 import sys
 
-from OpenGLContext.bin.showcase.main import main
+from openglcontext_raytrace_demo.main import main
 
 sys.exit(main())

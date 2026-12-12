@@ -11,7 +11,6 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 import numpy as np
-
 from OpenGLContext.scenegraph import basenodes, surfaces
 from OpenGLContext.scenegraph.surfaces import Geometry
 
@@ -34,7 +33,7 @@ def static_shape(geometry: Geometry, material: Any, *, cast_shadow: bool = True,
 
     ``alpha`` is the appearance's alpha mode; ``'MASK'`` cuts the shape out where the material's base colour is under ``cutoff`` in alpha.
     A ``solid`` false mesh is drawn from both sides, as a card is.  ``colors`` are a colour for each vertex (RGB or RGBA, linear), which multiplies the material's base colour."""
-    from OpenGLContext.scenegraph.pbrmesh import PBRMesh
+    from OpenGLContext.scenegraph.pbrmesh import PBRMesh  # noqa: PLC0415 only this function needs it
 
     look = basenodes.Appearance(material=material)
     if alpha != 'OPAQUE':

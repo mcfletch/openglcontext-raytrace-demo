@@ -7,12 +7,10 @@ import math
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase.assets import figures, kit, people
-from OpenGLContext.bin.showcase.cast import PHONE_ARM, Cast, routes_of
-from OpenGLContext.character.routes import Route
-from OpenGLContext.scenegraph.basenodes import Transform
+from openglcontext_raytrace_demo.assets import figures, kit, people
+from openglcontext_raytrace_demo.cast import PHONE_ARM, Cast, routes_of
 
-pytestmark = pytest.mark.skipif(not figures.present(), reason='the roster of figures is not generated (python -m OpenGLContext.bin.showcase.assets.figures)')
+pytestmark = pytest.mark.skipif(not figures.present(), reason='the roster of figures is not generated (python -m openglcontext_raytrace_demo.assets.figures)')
 
 ROUTES = routes_of({'path': ((0.0, -4.0), (0.0, -60.0)), 'road lane': ((-40.0, -8.0), (40.0, -8.0))})
 
@@ -148,12 +146,12 @@ BODY = 0.4
 
 def _scene(name):
     if name == 'petrol':
-        from OpenGLContext.bin.showcase.scene import Showcase
+        from openglcontext_raytrace_demo.scene import Showcase
         return Showcase(0.25, traffic=False, omit=['litter', 'midrise'])
     if name == 'garden':
-        from OpenGLContext.bin.showcase.garden import Garden
+        from openglcontext_raytrace_demo.garden import Garden
         return Garden(0.25, towers=0)
-    from OpenGLContext.bin.showcase.bridge import Bridge
+    from openglcontext_raytrace_demo.bridge import Bridge
     return Bridge(0.25, traffic=False, towers=0)
 
 

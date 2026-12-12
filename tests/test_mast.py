@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase import build, mast
+from openglcontext_raytrace_demo import build, mast
 
 
 def test_a_mast_has_four_legs_and_a_ring_at_each_level():

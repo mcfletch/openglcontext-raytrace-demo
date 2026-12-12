@@ -1,6 +1,6 @@
 """The petrol station: a sloped canopy on round columns, the shop with its lit windows and rooftop plant, the tyre shop and the islands.
 
-Everything here is built into a :class:`~OpenGLContext.bin.showcase.build.Kit`, in world space, so a building is a few draws.
+Everything here is built into a :class:`~openglcontext_raytrace_demo.build.Kit`, in world space, so a building is a few draws.
 The canopy's underside carries recessed light panels and its roof edge a red neon tube in an aluminium channel; both are emissive
 shapes, which the Vulkan pass turns into lights (``emissiveLights``).  No GL.
 """
@@ -10,11 +10,11 @@ import math
 from typing import Any
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import build, layout
-from OpenGLContext.bin.showcase.materials import DRY
 from OpenGLContext.scenegraph import basenodes, lettering, surfaces
 from OpenGLContext.scenegraph.surfaces import Geometry
+
+from openglcontext_raytrace_demo import build, layout
+from openglcontext_raytrace_demo.materials import DRY
 
 __all__ = ['Station', 'canopy_height', 'dish']
 
@@ -212,11 +212,11 @@ class Station:
         self.kit.add(self.m['galvanised'], build.tube((x1 - 0.1, gy, z1 + 0.1), (x1 - 0.1, gy + top, z1 + 0.1), 0.05, 10))
 
     def _interior_material(self) -> Any:
-        from PIL import Image
+        from OpenGLContext.scenegraph.imagedata import ImageDataTexture  # noqa: PLC0415 only this function needs it
+        from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial  # noqa: PLC0415 only this function needs it
+        from PIL import Image  # noqa: PLC0415 only this function needs it
 
-        from OpenGLContext.bin.showcase import textures
-        from OpenGLContext.scenegraph.imagedata import ImageDataTexture
-        from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
+        from openglcontext_raytrace_demo import textures  # noqa: PLC0415 only this function needs it
 
         picture = Image.fromarray(textures.shop_interior((int(1024 * self.detail ** 0.5) // 8 * 8, 320 // 8 * 8)), 'RGB')
         material = PhysicalMaterial(baseColor=(0.02, 0.025, 0.03), metallic=0.0, roughness=0.05, emissiveColor=(1.0, 0.9, 0.78),
@@ -325,7 +325,7 @@ class Station:
         return (laid.positions, laid.normals, laid.texcoords, laid.tangents, laid.indices)
 
     def _painted_sign(self) -> Any:
-        from OpenGLContext.bin.showcase import textures
+        from openglcontext_raytrace_demo import textures  # noqa: PLC0415 only this function needs it
 
         maps = textures.painted_sign(['TALLOW TYRES', 'WHEELS  -  BRAKES  -  BATTERIES'], (int(1536 * self.detail ** 0.5) // 4 * 4, int(384 * self.detail ** 0.5) // 4 * 4))
         return self.m.add('tallow_sign', surfaces.pbr_material(maps, relief=1.0, roughness=1.0, metallic=0.0))

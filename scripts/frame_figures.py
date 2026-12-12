@@ -1,6 +1,6 @@
 """Makes the figures of the rendering guide: a picture of each intermediate target of a Vulkan frame, and with-and-without sheets.
 
-    python scripts/frame_figures.py docs/images/frame [--only JOB ...] [--size 1280x720] [--detail 0.5] [--software]
+    python scripts/frame_figures.py ../openglcontext/docs/images/frame [--only JOB ...] [--size 1280x720] [--detail 0.5] [--software]
 
 Each job opens one context on the showcase scene it names, draws frames until the context wants no more (a settled still), and writes
 JPEGs into the output directory: one picture of every target ``OpenGLContext.passes.webgpudebug`` names (``<target>.jpg``, with its legend
@@ -32,9 +32,8 @@ from collections.abc import Iterator, Sequence
 from typing import Any, Optional
 
 import numpy as np
-from PIL import Image, ImageDraw
-
 from OpenGLContext import atomicfiles
+from PIL import Image, ImageDraw
 
 LOCK = '/tmp/gpu.lock'
 #: The widest a figure is written, and the JPEG quality.
@@ -252,8 +251,8 @@ def showcase_fields(module: Any, args: Sequence[str]) -> dict[str, Any]:
 
 
 def job_hero(out: Output, options: argparse.Namespace) -> None:
-    from OpenGLContext.bin.showcase import main as showcase_main  # noqa: PLC0415 kept with its use
-    from OpenGLContext.bin.showcase.scene import Showcase  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo import main as showcase_main  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo.scene import Showcase  # noqa: PLC0415 kept with its use
 
     scene = Showcase(detail=options.detail, towers=options.towers)
     scene.children[1] = Showcase.viewpoint('hero', options.at)
@@ -353,8 +352,8 @@ def tile_counts(r: Rig, final: Image.Image) -> Image.Image:
 
 def job_reference(out: Output, options: argparse.Namespace) -> None:
     """The reference of the temporal sheet: the frame drawn at twice the window's size and averaged down, put among the panels ``hero`` kept."""
-    from OpenGLContext.bin.showcase import main as showcase_main  # noqa: PLC0415 kept with its use
-    from OpenGLContext.bin.showcase.scene import Showcase  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo import main as showcase_main  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo.scene import Showcase  # noqa: PLC0415 kept with its use
 
     scene = Showcase(detail=options.detail, towers=options.towers)
     scene.children[1] = Showcase.viewpoint('hero', options.at)
@@ -372,9 +371,10 @@ def job_reference(out: Output, options: argparse.Namespace) -> None:
 
 
 def job_sampled(out: Output, options: argparse.Namespace) -> None:
-    from OpenGLContext.bin.showcase import main as showcase_main  # noqa: PLC0415 kept with its use
-    from OpenGLContext.bin.showcase.scene import Showcase  # noqa: PLC0415 kept with its use
     from OpenGLContext.passes import webgpudebug, webgpurayshadows  # noqa: PLC0415 kept with its use
+
+    from openglcontext_raytrace_demo import main as showcase_main  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo.scene import Showcase  # noqa: PLC0415 kept with its use
 
     panels = []
     cases: list[tuple[str, Any]] = [('raw samples, one ray for each 2 by 2 pixels', ()), ('after four filter steps (1, 2, 4, 8)', webgpurayshadows.FILTER_STEPS)]
@@ -395,8 +395,8 @@ def job_sampled(out: Output, options: argparse.Namespace) -> None:
 
 
 def job_bridge(out: Output, options: argparse.Namespace) -> None:
-    from OpenGLContext.bin.showcase import bridge_main  # noqa: PLC0415 kept with its use
-    from OpenGLContext.bin.showcase.bridge import Bridge  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo import bridge_main  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo.bridge import Bridge  # noqa: PLC0415 kept with its use
 
     scene = Bridge(options.detail, towers=options.towers)
     scene.children[1] = Bridge.viewpoint('underpass', options.bridge_at)
@@ -435,8 +435,8 @@ def job_bridge(out: Output, options: argparse.Namespace) -> None:
 
 def job_canal(out: Output, options: argparse.Namespace) -> None:
     """The bridge scene's canal: the water traced or not, and the reflections of the quay in it."""
-    from OpenGLContext.bin.showcase import bridge_main  # noqa: PLC0415 kept with its use
-    from OpenGLContext.bin.showcase.bridge import Bridge  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo import bridge_main  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo.bridge import Bridge  # noqa: PLC0415 kept with its use
 
     scene = Bridge(options.detail, towers=options.towers)
     fields = showcase_fields(bridge_main, ['--taa', 'taau', '--render-scale', '0.5'])
@@ -482,8 +482,8 @@ def job_lab(out: Output, options: argparse.Namespace) -> None:
 
 def job_underpass(out: Output, options: argparse.Namespace) -> None:
     """The occlusion under the bridge, where the deck shuts out most of the sky."""
-    from OpenGLContext.bin.showcase import bridge_main  # noqa: PLC0415 kept with its use
-    from OpenGLContext.bin.showcase.bridge import Bridge  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo import bridge_main  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo.bridge import Bridge  # noqa: PLC0415 kept with its use
 
     scene = Bridge(options.detail, towers=options.towers)
     scene.children[1] = Bridge.viewpoint('underpass', options.bridge_at)
@@ -501,8 +501,8 @@ def job_underpass(out: Output, options: argparse.Namespace) -> None:
 
 
 def job_garden(out: Output, options: argparse.Namespace) -> None:
-    from OpenGLContext.bin.showcase import garden_main  # noqa: PLC0415 kept with its use
-    from OpenGLContext.bin.showcase.garden import Garden  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo import garden_main  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo.garden import Garden  # noqa: PLC0415 kept with its use
 
     panels = []
     for mode in ('off', 'thinned', 'exact'):
@@ -518,7 +518,13 @@ def job_glass(out: Output, options: argparse.Namespace) -> None:
     import math  # noqa: PLC0415 kept with its use
 
     from OpenGLContext.scenegraph.basenodes import (  # noqa: PLC0415 kept with its use
-        Appearance, Box, DirectionalLight, NavigationInfo, Shape, Transform, Viewpoint,
+        Appearance,
+        Box,
+        DirectionalLight,
+        NavigationInfo,
+        Shape,
+        Transform,
+        Viewpoint,
     )
     from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial  # noqa: PLC0415 kept with its use
 
@@ -552,7 +558,13 @@ def job_motion(out: Output, options: argparse.Namespace) -> None:
     import math  # noqa: PLC0415 kept with its use
 
     from OpenGLContext.scenegraph.basenodes import (  # noqa: PLC0415 kept with its use
-        Appearance, Box, DirectionalLight, NavigationInfo, Shape, Transform, Viewpoint,
+        Appearance,
+        Box,
+        DirectionalLight,
+        NavigationInfo,
+        Shape,
+        Transform,
+        Viewpoint,
     )
     from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial  # noqa: PLC0415 kept with its use
 
@@ -577,8 +589,8 @@ def job_motion(out: Output, options: argparse.Namespace) -> None:
             r.draw(1)
         r.targets(out, only=('motion',))
     # the showcase's own people and traffic, on the clock that moves them
-    from OpenGLContext.bin.showcase import main as showcase_main  # noqa: PLC0415 kept with its use
-    from OpenGLContext.bin.showcase.scene import Showcase  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo import main as showcase_main  # noqa: PLC0415 kept with its use
+    from openglcontext_raytrace_demo.scene import Showcase  # noqa: PLC0415 kept with its use
 
     showcase = Showcase(detail=options.detail, towers=options.towers)
     showcase.children[1] = Showcase.viewpoint('hero', options.at)
@@ -594,7 +606,7 @@ def job_plots(out: Output, options: argparse.Namespace) -> None:
     import importlib.util  # noqa: PLC0415 kept with its use
 
     def load(name: str) -> Any:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'guide', 'examples', name + '.py')
+        path = os.path.join(options.engine_docs, 'guide', 'examples', name + '.py')
         spec = importlib.util.spec_from_file_location(name, path)
         assert spec is not None and spec.loader is not None
         module = importlib.util.module_from_spec(spec)
@@ -665,6 +677,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument('--at', type=float, default=2.0, help='the second of the hero path the still is taken at')
     parser.add_argument('--bridge-at', type=float, default=6.0, help='the second of the underpass path')
     parser.add_argument('--garden-at', type=float, default=6.0, help='the second of the garden path')
+    parser.add_argument('--engine-docs', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'openglcontext', 'docs'), metavar='DIR',
+                        help="OpenGLContext's docs directory, whose guide/examples the 'plots' job reads (default: ../openglcontext/docs beside this checkout)")
     parser.add_argument('--software', action='store_true', help='draw on the CPU rasteriser, taking no lock')
     parser.add_argument('--hold', action='store_true', help='take the lock once for every job, in place of once for each')
     parser.add_argument('--recompose', action='store_true', help='lay the sheets out again from the panels already written, with no device')

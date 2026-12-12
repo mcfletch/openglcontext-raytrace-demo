@@ -1,6 +1,6 @@
 """What is added to the bridge scene's concrete: the girders, cross beams and cable trays under the deck, tags and posters on the piers, and the quay's steps, rings and railings.  No GL.
 
-Each function takes the scene's :class:`~OpenGLContext.bin.showcase.materials.Materials` and plan and answers shapes (static, pooled), so the scene adds them to its children.
+Each function takes the scene's :class:`~openglcontext_raytrace_demo.materials.Materials` and plan and answers shapes (static, pooled), so the scene adds them to its children.
 Decals are cards cut out by alpha, laid a few millimetres off a column's surface in a strip that follows its curve.
 """
 from __future__ import annotations
@@ -10,13 +10,13 @@ from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
-from PIL import Image
-
-from OpenGLContext.bin.showcase import bridgedecals, bridgeplan, build, viaduct
 from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.imagedata import ImageDataTexture
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
 from OpenGLContext.scenegraph.surfaces import Geometry
+from PIL import Image
+
+from openglcontext_raytrace_demo import bridgedecals, bridgeplan, build, viaduct
 
 __all__ = ['barge', 'column_decal', 'decal_material', 'pier_decals', 'quay_shapes', 'rafts', 'skiff', 'underside_shapes', 'wake_strip']
 
@@ -188,7 +188,7 @@ def _hull(length: float, beam: float, depth: float, stations: int = 11, points: 
 
 def skiff(m: Any, at: tuple[float, float, float], yaw: float = 0.0, length: float = 4.6, paint: str = 'boat_blue') -> list[Any]:
     """A rowing boat with its keel at ``at`` (x, y, z), pointing along x turned by ``yaw``: a painted hull, wooden thwarts and gunwales, oars shipped."""
-    from OpenGLContext.bin.showcase.assets import kit as akit  # noqa: PLC0415 only the boats need it
+    from openglcontext_raytrace_demo.assets import kit as akit  # noqa: PLC0415 only the boats need it
 
     beam, depth = length * 0.34, 0.5
     rings = _hull(length, beam, depth)
@@ -211,7 +211,7 @@ def barge(m: Any, at: tuple[float, float, float], length: float = 11.0, beam: fl
     planters and a bicycle's worth of clutter, a chimney, a wheelhouse at the stern."""
     kit_ = build.Kit()
     x, y, z = at
-    from OpenGLContext.bin.showcase.assets import kit as akit  # noqa: PLC0415 only the boats need it
+    from openglcontext_raytrace_demo.assets import kit as akit  # noqa: PLC0415 only the boats need it
 
     rings = _hull(length, beam, 1.15, stations=13, points=11) + np.array([x, y - 0.9, z])
     kit_.add(m['barge_hull'], akit.loft(rings, False, 1.6, True))
@@ -261,7 +261,7 @@ def wake_strip(length: float = 14.0, half_width: float = 3.6, y: float = 0.0) ->
 
 def rafts(level: float, runs: Sequence[tuple[float, float, float, float]], seed: int = 1, detail: float = 1.0) -> list[Any]:
     """Rafts of flotsam lying on the water at ``level``: each run is ``(x from, x to, z of the wall, width)``, a flat strip from the wall out to ``width`` metres (toward
-    +z where the width is positive, -z where it is negative) wearing :func:`~OpenGLContext.bin.showcase.bridgedecals.flotsam`, densest at the wall.  Static masked shapes."""
+    +z where the width is positive, -z where it is negative) wearing :func:`~openglcontext_raytrace_demo.bridgedecals.flotsam`, densest at the wall.  Static masked shapes."""
     pictures = [decal_material(bridgedecals.flotsam(seed + k, (int(1024 * max(0.5, detail)), int(256 * max(0.5, detail)))), 0.8) for k in range(3)]
     groups: dict[int, list[Geometry]] = {}
     for index, (x0, x1, z_wall, width) in enumerate(runs):

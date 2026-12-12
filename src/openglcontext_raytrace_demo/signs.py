@@ -1,6 +1,6 @@
 """The signs: a lattice mast carrying a giant tyre and a neon arrow with channel letters, a price totem and a blade sign.  No GL.
 
-The mast is built from tubes (:mod:`~OpenGLContext.bin.showcase.mast`).  The tyre is a torus with cut tread blocks and lettered
+The mast is built from tubes (:mod:`~openglcontext_raytrace_demo.mast`).  The tyre is a torus with cut tread blocks and lettered
 sidewalls, lit by two spot lights and ringed by a neon bead; its wheel is a chrome rim with spokes and an emissive hub.  The arrow
 is a dark back-box extruded from an outline, edged by a neon tube, carrying letters extruded from a typeface
 (:func:`~OpenGLContext.scenegraph.lettering.channel_letters`) whose faces glow and whose returns are chrome; the back has a service
@@ -13,11 +13,11 @@ import math
 from typing import Any
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import build, layout, mast, textures
-from OpenGLContext.bin.showcase.materials import DRY
 from OpenGLContext.scenegraph import basenodes, lettering, surfaces
 from OpenGLContext.scenegraph.surfaces import Geometry
+
+from openglcontext_raytrace_demo import build, layout, mast, textures
+from openglcontext_raytrace_demo.materials import DRY
 
 __all__ = ['ARROW', 'FUELS', 'Signs']
 
@@ -207,8 +207,8 @@ class Signs:
         self.totem_at = (x, by, z)
 
     def _price_material(self) -> Any:
-        from OpenGLContext.scenegraph.imagedata import ImageDataTexture
-        from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
+        from OpenGLContext.scenegraph.imagedata import ImageDataTexture  # noqa: PLC0415 only this function needs it
+        from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial  # noqa: PLC0415 only this function needs it
 
         self._price_size = (int(256 * self.detail ** 0.5) * 2, int(448 * self.detail ** 0.5) * 2)
         texture = ImageDataTexture(image=textures.price_board(FUELS, self._price_size, name='ORRIN'))

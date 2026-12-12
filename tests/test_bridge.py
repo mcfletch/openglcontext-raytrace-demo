@@ -3,14 +3,14 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from OpenGLContext.bin.showcase import bridge_main, bridgeplan, viaduct
-from OpenGLContext.bin.showcase import main as showcase_main
-from OpenGLContext.bin.showcase.bridge import SITTERS, SUN_AZIMUTH, TIMES, Bridge
 from OpenGLContext.contextdefinition import ContextDefinition
 from OpenGLContext.scenegraph import basenodes
 from OpenGLContext.viewer.camerapath import CameraPath
-from tests.helpers.tomlreader import tomllib
+
+from openglcontext_raytrace_demo import bridge_main, bridgeplan, viaduct
+from openglcontext_raytrace_demo import main as showcase_main
+from openglcontext_raytrace_demo.bridge import SITTERS, SUN_AZIMUTH, TIMES, Bridge
+from tests.tomlreader import tomllib
 
 
 @pytest.fixture(scope='module')
@@ -243,8 +243,8 @@ class TestTheKeys:
 class TestTheCommand:
 
     def test_it_is_installed(self):
-        project = tomllib.loads((Path(__file__).resolve().parents[2] / 'pyproject.toml').read_text(encoding='utf-8'))
-        assert project['project']['scripts']['oglc-bridge'] == 'OpenGLContext.bin.showcase.bridge_main:main'
+        project = tomllib.loads((Path(__file__).resolve().parents[1] / 'pyproject.toml').read_text(encoding='utf-8'))
+        assert project['project']['scripts']['oglc-bridge'] == 'openglcontext_raytrace_demo.bridge_main:main'
 
     def test_help_prints_the_keys_and_opens_no_window(self, capsys):
         with pytest.raises(SystemExit):
@@ -279,8 +279,8 @@ def _definition(extra):
 
 def test_one_frame_is_drawn_sunlit_on_a_software_vulkan_device():
     pytest.importorskip('OpenGL.vk')
-    from OpenGLContext.testing.glcontext import vulkan_unavailable  # noqa: PLC0415 GL
-    from OpenGLContext.testing.scenes import scene_context, settled_image  # noqa: PLC0415 GL
+    from OpenGLContext.testing.glcontext import vulkan_unavailable
+    from OpenGLContext.testing.scenes import scene_context, settled_image
     reason = vulkan_unavailable(prefer='software')
     if reason:
         pytest.skip(reason)
@@ -301,8 +301,8 @@ EYE, LOOK = (-8.0, 1.7, -19.0), (-3.0, 5.6, -19.0)
 
 def _underside(extra):
     """The frame that looks up at the underside of the highway from the street, with the bounce light as ``extra`` asks for it."""
-    from OpenGLContext.passes.webgpuraygi import BOUNCE_FRAMES  # noqa: PLC0415 GL
-    from OpenGLContext.testing.scenes import scene_context, settled_image  # noqa: PLC0415 GL
+    from OpenGLContext.passes.webgpuraygi import BOUNCE_FRAMES
+    from OpenGLContext.testing.scenes import scene_context, settled_image
     local = Bridge(detail=0.25, towers=3, traffic=False, omit=['people'])
     fields = _definition(extra)
     fields.update(rayTracedGIFar=60.0)
@@ -314,7 +314,7 @@ def _underside(extra):
 
 def test_the_underside_of_the_highway_gets_warm_light_from_the_sunlit_ground_beside_it_with_the_bounce_light_on():
     pytest.importorskip('OpenGL.vk')
-    from OpenGLContext.testing.glcontext import vulkan_unavailable  # noqa: PLC0415 GL
+    from OpenGLContext.testing.glcontext import vulkan_unavailable
     reason = vulkan_unavailable(ray_tracing=True, prefer='hardware')
     if reason:
         pytest.skip(reason)
@@ -380,7 +380,7 @@ class TestThePeople:
             assert bridgeplan.seated_origin(bench, (0.0, 0.6, 0.0))[1] < y
 
     def test_no_figure_wears_cloth_or_skin_whose_brightest_places_pass_the_limit_and_none_glows(self, scene):
-        from OpenGLContext.bin.showcase.bridge import CLOTH_ALBEDO, texture_peak
+        from openglcontext_raytrace_demo.bridge import CLOTH_ALBEDO, texture_peak
 
         def shapes(node):
             for child in node.children:

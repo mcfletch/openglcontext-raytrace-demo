@@ -1,4 +1,4 @@
-"""Cars from glTF files: :class:`CarModels` makes the showcase's :class:`~OpenGLContext.bin.showcase.assets.kit.Asset` of a car from a modelled ``.glb``.
+"""Cars from glTF files: :class:`CarModels` makes the showcase's :class:`~openglcontext_raytrace_demo.assets.kit.Asset` of a car from a modelled ``.glb``.
 
 A directory holds one file for each model, ``<model>/<model>.glb`` or ``<model>.glb``.  A file carries its parts as nodes named
 ``<prefix>.wheel.front.left`` and the other three wheels, ``<prefix>.door.left`` and so on, its paint as the material ``<prefix>.paint`` and each
@@ -17,7 +17,7 @@ from typing import Any, Optional
 
 import numpy as np
 
-from OpenGLContext.bin.showcase.assets import kit, materials
+from openglcontext_raytrace_demo.assets import kit, materials
 
 __all__ = ['BODIES', 'LAMPS', 'CarModels', 'car_of', 'prefix_of']
 
@@ -114,14 +114,15 @@ class CarModels:
 
 
 def car_of(models: Optional[CarModels], kind: str, **kwargs: Any) -> kit.Asset:
-    """The car ``kind`` of ``models`` where it has a model that stands in for it, else the procedural car :func:`~OpenGLContext.bin.showcase.assets.cars.car`.
+    """The car ``kind`` of ``models`` where it has a model that stands in for it, else the procedural car :func:`~openglcontext_raytrace_demo.assets.cars.car`.
 
     ``kwargs`` are those of the procedural ``car``; a car with an ``underglow`` is always the procedural one, since the modelled cars have none.
     """
-    from OpenGLContext.bin.showcase.assets import cars  # noqa: PLC0415 the procedural cars are the fallback
+    from openglcontext_raytrace_demo.assets import cars  # noqa: PLC0415 the procedural cars are the fallback
 
     if models is not None and not kwargs.get('underglow'):
         asset = models.car(kind, paint=kwargs.get('paint', '#808080'), seed=kwargs.get('seed', 0), lights_on=kwargs.get('lights_on', True))
         if asset is not None:
             return asset
     return cars.car(kind, **kwargs)
+

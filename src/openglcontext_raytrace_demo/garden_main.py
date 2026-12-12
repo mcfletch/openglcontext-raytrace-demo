@@ -14,7 +14,8 @@ def build_parser() -> Any:
     import argparse  # noqa: PLC0415 only the command parses arguments
 
     from OpenGLContext import apioption  # noqa: PLC0415 kept with the command line
-    from OpenGLContext.bin.showcase.garden import TIMES, Garden  # noqa: PLC0415 kept with the command line
+
+    from openglcontext_raytrace_demo.garden import TIMES, Garden  # noqa: PLC0415 kept with the command line
 
     parser = argparse.ArgumentParser(prog='oglc-garden', description=(__doc__ or '').split('\n\n')[0], epilog='keys:\n' + Garden.help(),
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -69,8 +70,8 @@ def definition_fields(options: Any) -> dict[str, Any]:
 def main(argv: Optional[list[str]] = None) -> int:
     """Open the garden scene in a window; ``--help`` prints the keys and exits."""
     options = arguments(argv)
-    from OpenGLContext.bin.showcase.garden import Garden  # noqa: PLC0415 only the window needs the scene
-    from OpenGLContext.bin.showcase.main import play  # noqa: PLC0415 only the window needs it
+    from openglcontext_raytrace_demo.garden import Garden  # noqa: PLC0415 only the window needs the scene
+    from openglcontext_raytrace_demo.main import play  # noqa: PLC0415 only the window needs it
 
     clock = options.clock if options.clock >= 0.0 or not options.at else 12.0
     return play(options, definition_fields(options),

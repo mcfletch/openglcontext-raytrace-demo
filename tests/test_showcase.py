@@ -3,14 +3,14 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from OpenGLContext.bin.showcase import main as showcase_main
-from OpenGLContext.bin.showcase import skyline, textures
-from OpenGLContext.bin.showcase.scene import TIMES, Showcase
 from OpenGLContext.contextdefinition import ContextDefinition
 from OpenGLContext.scenegraph import lod, rayproxy
 from OpenGLContext.viewer.camerapath import CameraPath
-from tests.helpers.tomlreader import tomllib
+
+from openglcontext_raytrace_demo import main as showcase_main
+from openglcontext_raytrace_demo import skyline, textures
+from openglcontext_raytrace_demo.scene import TIMES, Showcase
+from tests.tomlreader import tomllib
 
 
 @pytest.fixture(scope='module')
@@ -141,8 +141,8 @@ class TestTheKeys:
 class TestTheCommand:
 
     def test_it_is_installed(self):
-        project = tomllib.loads((Path(__file__).resolve().parents[2] / 'pyproject.toml').read_text(encoding='utf-8'))
-        assert project['project']['scripts']['oglc-showcase'] == 'OpenGLContext.bin.showcase.main:main'
+        project = tomllib.loads((Path(__file__).resolve().parents[1] / 'pyproject.toml').read_text(encoding='utf-8'))
+        assert project['project']['scripts']['oglc-showcase'] == 'openglcontext_raytrace_demo.main:main'
 
     def test_help_prints_the_keys_and_opens_no_window(self, capsys):
         with pytest.raises(SystemExit):
@@ -330,7 +330,7 @@ class TestTheGroundMaps:
         assert np.allclose(marked.base[10:60, 100:150], plain.base[10:60, 100:150], atol=0.05), 'elsewhere is as it was'
 
     def test_a_patch_of_the_forecourt_is_given_the_features_that_fall_in_it(self):
-        from OpenGLContext.bin.showcase import ground
+        from openglcontext_raytrace_demo import ground
 
         pumps = ground.Ground._features((-16.0, -8.0, -8.1, -0.2))
         assert pumps is not None and len(pumps.oil) >= 3
@@ -356,8 +356,8 @@ class TestTheGroundMaps:
 
 def test_one_frame_is_drawn_lit_by_its_neon_on_a_vulkan_device():
     pytest.importorskip('OpenGL.vk')
-    from OpenGLContext.testing.glcontext import vulkan_unavailable  # noqa: PLC0415 GL
-    from OpenGLContext.testing.scenes import scene_context, settled_image  # noqa: PLC0415 GL
+    from OpenGLContext.testing.glcontext import vulkan_unavailable
+    from OpenGLContext.testing.scenes import scene_context, settled_image
     reason = vulkan_unavailable(prefer='software')
     if reason:
         pytest.skip(reason)
@@ -382,8 +382,9 @@ def test_a_camera_path_that_plays_keeps_an_offscreen_loop_running_its_idle_phase
     """The offscreen loop runs a frame's idle phases (the camera path, the people) while the context wants more frames; a window runs them every frame."""
     from types import SimpleNamespace
 
-    from OpenGLContext.bin.showcase import main as showcase
     from OpenGLContext.context import Context
+
+    from openglcontext_raytrace_demo import main as showcase
 
     found = []
     monkeypatch.setattr(Context, 'ContextMainLoop', classmethod(lambda cls, **named: found.append(cls)))

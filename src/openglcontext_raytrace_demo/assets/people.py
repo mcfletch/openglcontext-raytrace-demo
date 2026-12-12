@@ -1,10 +1,10 @@
 """People and animals: pedestrians in five poses, a dog, a cyclist and a rider.
 
-A pedestrian is one of the twelve figures of :mod:`~OpenGLContext.bin.showcase.assets.figures` (skinned glTF made by ``opengl_people``),
+A pedestrian is one of the twelve figures of :mod:`~openglcontext_raytrace_demo.assets.figures` (skinned glTF made by ``opengl_people``),
 loaded as a :class:`~OpenGLContext.character.CharacterModel` and held in a frozen pose of one of its clips: ``Idle_Loop`` to stand,
 ``Walk_Loop`` mid-stride to walk, ``Sitting_Idle_Loop`` to sit, ``Idle_Talking_Loop`` to wait and ``Idle_Loop`` with the right hand brought
 up to the ear for a phone call.  The model stays on the asset as ``asset.model`` and what the figure is doing as ``asset.activity``; a scene gives its people to a
-:class:`~OpenGLContext.bin.showcase.cast.Cast`, which plays their clips and walks the ones that walk.  Where the roster has not been generated the pedestrian is a
+:class:`~openglcontext_raytrace_demo.cast.Cast`, which plays their clips and walks the ones that walk.  Where the roster has not been generated the pedestrian is a
 low-poly mannequin with the same pose, built from boxes and spheres, so the library works without the content.
 
 The dog is built here from tubes and lofts, because the roster has no animals; its coat is a seeded pattern of colour and fur, and its legs and tail are parts that turn.
@@ -16,9 +16,9 @@ import math
 from typing import Any, Optional
 
 import numpy as np
-
-from OpenGLContext.bin.showcase.assets import figures, kit, materials, textures
 from OpenGLContext.scenegraph import basenodes
+
+from openglcontext_raytrace_demo.assets import figures, kit, materials, textures
 
 log = logging.getLogger(__name__)
 
@@ -252,7 +252,7 @@ def pedestrian(seed: int, pose: str = 'stand', *, clothing: Optional[str] = None
     """A person of the roster in ``pose``, standing on the ground with the face toward -Z.
 
     ``pose`` is one of :data:`POSES`.  ``seed`` chooses the figure from the roster (and the instant of its pose); ``clothing`` names one directly
-    (``'woman.coat'``, see :data:`~OpenGLContext.bin.showcase.assets.figures.FIGURES`).  The asset has ``model``, its
+    (``'woman.coat'``, see :data:`~openglcontext_raytrace_demo.assets.figures.FIGURES`).  The asset has ``model``, its
     :class:`~OpenGLContext.character.CharacterModel`, which a scene animates with ``context.animate(asset.model)``; where the figure has not been generated
     the asset is a mannequin of the same pose with ``model`` None.  Each call loads its own copy of the figure.
     """
@@ -264,7 +264,7 @@ def pedestrian(seed: int, pose: str = 'stand', *, clothing: Optional[str] = None
         raise ValueError('no figure %r in the roster; the figures are %s' % (name, ', '.join(roster)))
     asset = _character(name, pose, seed)
     if asset is None:
-        log.info('figure %s is not in %s; using a mannequin (python -m OpenGLContext.bin.showcase.assets.figures makes them)', name, figures.figure_directory())
+        log.info('figure %s is not in %s; using a mannequin (python -m openglcontext_raytrace_demo.assets.figures makes them)', name, figures.figure_directory())
         asset = _mannequin(name, pose, seed)
         asset.model = None
     return asset
@@ -398,7 +398,7 @@ def _mounted(name: str, vehicle: kit.Asset, pose_clip: str, seat: tuple[float, f
     group.model = None
     person = _character(name, 'stand', 0)
     if person is not None:
-        model = person.model                         
+        model = person.model
         model.play(pose_clip)
         model.update(0.3)
         holder = person.children[0]
@@ -423,14 +423,14 @@ def _mounted(name: str, vehicle: kit.Asset, pose_clip: str, seat: tuple[float, f
 
 
 def cyclist(seed: int = 4) -> kit.Asset:
-    """A person on a bicycle, riding toward -Z; the bicycle is :func:`~OpenGLContext.bin.showcase.assets.props.bicycle`, so its wheels are in ``named``."""
-    from OpenGLContext.bin.showcase.assets import props  # noqa: PLC0415 props imports this module's siblings
+    """A person on a bicycle, riding toward -Z; the bicycle is :func:`~openglcontext_raytrace_demo.assets.props.bicycle`, so its wheels are in ``named``."""
+    from openglcontext_raytrace_demo.assets import props  # noqa: PLC0415 props imports this module's siblings
     names = [f.name for f in figures.FIGURES]
     return _mounted(names[seed % len(names)], props.bicycle(), 'Sitting_Idle_Loop', (0.0, 0.52, 0.2), 'cycle')
 
 
 def rider(seed: int = 9) -> kit.Asset:
-    """A person on a small motorbike, riding toward -Z; the bike is :func:`~OpenGLContext.bin.showcase.assets.props.motorbike`."""
-    from OpenGLContext.bin.showcase.assets import props  # noqa: PLC0415 props imports this module's siblings
+    """A person on a small motorbike, riding toward -Z; the bike is :func:`~openglcontext_raytrace_demo.assets.props.motorbike`."""
+    from openglcontext_raytrace_demo.assets import props  # noqa: PLC0415 props imports this module's siblings
     names = [f.name for f in figures.FIGURES]
     return _mounted(names[seed % len(names)], props.motorbike(), 'Driving_Loop', (0.0, 0.42, 0.18), 'ride')

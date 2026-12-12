@@ -5,11 +5,11 @@ import math
 from typing import Any, Callable
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import textures
 from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
 from OpenGLContext.scenegraph.surfaces import Maps
+
+from openglcontext_raytrace_demo import textures
 
 __all__ = ['LIGHT_THRESHOLD', 'Materials', 'corrugated', 'emissive', 'paint']
 

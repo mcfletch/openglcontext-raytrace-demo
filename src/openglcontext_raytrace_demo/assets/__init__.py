@@ -1,6 +1,6 @@
 """The content library of the Vulkan showcase scene: cars, vegetation, people, street furniture and signs.
 
-Every function returns an :class:`~OpenGLContext.bin.showcase.assets.kit.Asset`, a ``Transform`` in metres with y up
+Every function returns an :class:`~openglcontext_raytrace_demo.assets.kit.Asset`, a ``Transform`` in metres with y up
 whose origin is on the ground at the middle of the footprint and whose front faces -Z.  An asset carries
 
 ``lights``
@@ -43,7 +43,7 @@ module                    functions
 """
 from __future__ import annotations
 
-from OpenGLContext.bin.showcase.assets import cars, materials, people, props, signs, vegetation
-from OpenGLContext.bin.showcase.assets.kit import Asset
+from openglcontext_raytrace_demo.assets import cars, materials, people, props, signs, vegetation
+from openglcontext_raytrace_demo.assets.kit import Asset
 
 __all__ = ['Asset', 'cars', 'materials', 'people', 'props', 'signs', 'vegetation']

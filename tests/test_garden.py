@@ -4,15 +4,14 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from OpenGLContext.bin.showcase import garden_main
-from OpenGLContext.bin.showcase import main as showcase_main
-from OpenGLContext.bin.showcase.garden import POND, SUN_AZIMUTH, TIMES, Garden, ground_height
 from OpenGLContext.contextdefinition import ContextDefinition
 from OpenGLContext.scenegraph import basenodes
-from OpenGLContext.scenegraph.vegetation import wind
 from OpenGLContext.viewer.camerapath import CameraPath
-from tests.helpers.tomlreader import tomllib
+
+from openglcontext_raytrace_demo import garden_main
+from openglcontext_raytrace_demo import main as showcase_main
+from openglcontext_raytrace_demo.garden import POND, SUN_AZIMUTH, TIMES, Garden, ground_height
+from tests.tomlreader import tomllib
 
 
 @pytest.fixture(scope='module')
@@ -35,7 +34,7 @@ class TestTheScene:
     def test_the_sun_is_a_directional_light_that_casts_and_is_the_first_light(self, scene):
         lights = [c for c in scene.children if isinstance(c, (basenodes.DirectionalLight, basenodes.PointLight, basenodes.SpotLight))]
         assert lights[0] is scene.sun and scene.sun.shadows
-        from OpenGLContext.bin.showcase import bridgeplan
+        from openglcontext_raytrace_demo import bridgeplan
         assert np.allclose(-np.asarray(scene.sun.direction), bridgeplan.sun_toward(SUN_AZIMUTH, TIMES[0][1]))
 
     def test_nothing_in_it_glows_or_is_a_lamp(self, scene):
@@ -162,8 +161,8 @@ class TestTheKeys:
 class TestTheCommand:
 
     def test_it_is_installed(self):
-        project = tomllib.loads((Path(__file__).resolve().parents[2] / 'pyproject.toml').read_text(encoding='utf-8'))
-        assert project['project']['scripts']['oglc-garden'] == 'OpenGLContext.bin.showcase.garden_main:main'
+        project = tomllib.loads((Path(__file__).resolve().parents[1] / 'pyproject.toml').read_text(encoding='utf-8'))
+        assert project['project']['scripts']['oglc-garden'] == 'openglcontext_raytrace_demo.garden_main:main'
 
     def test_help_prints_the_keys_and_opens_no_window(self, capsys):
         with pytest.raises(SystemExit):
@@ -209,8 +208,8 @@ def _definition(extra):
 
 def _frame(view, extra, size=(256, 144), **overrides):
     """The frame of ``view`` (a path and a second) of the garden at the sun's afternoon height, with the wind held still, as ``extra`` command line options draw it."""
-    from OpenGLContext.passes.webgpuraygi import BOUNCE_FRAMES  # noqa: PLC0415 GL
-    from OpenGLContext.testing.scenes import scene_context, settled_image  # noqa: PLC0415 GL
+    from OpenGLContext.passes.webgpuraygi import BOUNCE_FRAMES
+    from OpenGLContext.testing.scenes import scene_context, settled_image
     local = Garden(detail=0.25, towers=2, omit=['people', 'skyline'], windspeed=5.0, clock=12.0)
     local.children[1] = Garden.viewpoint(*view)
     local.settle(0.0, CameraPath.read(showcase_main.path_file(view[0])).eye_at(view[1]))
@@ -227,7 +226,7 @@ def _frame(view, extra, size=(256, 144), **overrides):
 @pytest.fixture(scope='module')
 def hardware():
     pytest.importorskip('OpenGL.vk')
-    from OpenGLContext.testing.glcontext import vulkan_unavailable  # noqa: PLC0415 GL
+    from OpenGLContext.testing.glcontext import vulkan_unavailable
     reason = vulkan_unavailable(ray_tracing=True, prefer='hardware')
     if reason:
         pytest.skip(reason)

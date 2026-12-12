@@ -10,10 +10,10 @@ import math
 from collections.abc import Sequence
 
 import numpy as np
+from OpenGLContext.scenegraph.surfaces import Maps
 from PIL import ImageDraw
 
-from OpenGLContext.bin.showcase.textures import _grain, _mask, _smooth, _walk
-from OpenGLContext.scenegraph.surfaces import Maps
+from openglcontext_raytrace_demo.textures import _grain, _mask, _smooth, _walk
 
 __all__ = ['ashlar', 'bay_tile', 'canal_bed', 'canal_wall', 'grass_lawn', 'highway_asphalt', 'paving', 'weathered_concrete']
 

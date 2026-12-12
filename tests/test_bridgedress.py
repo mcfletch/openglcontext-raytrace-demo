@@ -4,8 +4,8 @@ import math
 import numpy as np
 import pytest
 
-from OpenGLContext.bin.showcase import bridgedecals, bridgedress, bridgeplan, viaduct
-from OpenGLContext.bin.showcase.materials import Materials
+from openglcontext_raytrace_demo import bridgedecals, bridgedress, bridgeplan, viaduct
+from openglcontext_raytrace_demo.materials import Materials
 
 PLAN = bridgeplan.VIADUCT
 

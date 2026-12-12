@@ -11,10 +11,9 @@ from collections.abc import Callable, Sequence
 from typing import NamedTuple
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
-
 from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.surfaces import Maps
+from PIL import Image, ImageDraw, ImageFilter
 
 __all__ = ['Features', 'asphalt_road', 'kerb_painted', 'concrete_apron', 'concrete_plain', 'grimy_wall', 'painted_sign', 'price_board', 'shop_interior', 'tower_windows',
            'tyre_rubber', 'facade']
@@ -421,9 +420,8 @@ def tower_windows(width_cells: int, floors: int, seed: int, *, size: tuple[int, 
 def price_board(rows: Sequence[tuple[str, str]], size: tuple[int, int] = (512, 512), font: str | None = None,
                 ink: tuple[int, int, int] = (255, 196, 80), name: str = '') -> Image.Image:
     """A fuel price board's face: fuel names and prices in warm digits on black, as the texture of a :func:`surfaces.panel`."""
-    from PIL import ImageFont
-
-    from OpenGLContext.scenegraph import lettering
+    from OpenGLContext.scenegraph import lettering  # noqa: PLC0415 only this function needs it
+    from PIL import ImageFont  # noqa: PLC0415 only this function needs it
 
     path = str(lettering.find_font(font))
     image = Image.new('RGB', size, (12, 8, 6))
@@ -476,9 +474,8 @@ def painted_sign(lines: Sequence[str], size: tuple[int, int] = (1024, 256), grou
                  ink: Sequence[float] = (0.92, 0.9, 0.82), seed: int = 4, font: str | None = None) -> Maps:
     """A hand-painted wall sign: ``lines`` of lettering in ``ink`` on a ``ground`` coat, with the paint worn, streaked from the top and
     cracked at its edges.  The lettering is a little raised."""
-    from PIL import ImageFont
-
-    from OpenGLContext.scenegraph import lettering
+    from OpenGLContext.scenegraph import lettering  # noqa: PLC0415 only this function needs it
+    from PIL import ImageFont  # noqa: PLC0415 only this function needs it
 
     width, height = size
     path = str(lettering.find_font(font))
@@ -505,11 +502,10 @@ def painted_sign(lines: Sequence[str], size: tuple[int, int] = (1024, 256), grou
 
 def tyre_rubber(size: tuple[int, int] = (2048, 512), names: Sequence[str] = ('TALLOW', 'ALL-WEATHER RADIAL 255/45 R20'), seed: int = 8,
                 font: str | None = None) -> Maps:
-    """A tyre's maps in the space :func:`~OpenGLContext.bin.showcase.build.torus_tread` is laid out in: u round the ring, v across the
+    """A tyre's maps in the space :func:`~openglcontext_raytrace_demo.build.torus_tread` is laid out in: u round the ring, v across the
     section from one bead to the other.  The sidewalls carry raised white lettering, ribs and a moulded ring; the tread is plain."""
-    from PIL import ImageFont
-
-    from OpenGLContext.scenegraph import lettering
+    from OpenGLContext.scenegraph import lettering  # noqa: PLC0415 only this function needs it
+    from PIL import ImageFont  # noqa: PLC0415 only this function needs it
 
     width, height = size
     path = str(lettering.find_font(font))

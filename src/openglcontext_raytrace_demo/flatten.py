@@ -12,11 +12,11 @@ import math
 from typing import Any
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import build
-from OpenGLContext.bin.showcase.assets import kit
 from OpenGLContext.scenegraph import basenodes
 from OpenGLContext.scenegraph.surfaces import Geometry, merge
+
+from openglcontext_raytrace_demo import build
+from openglcontext_raytrace_demo.assets import kit
 
 __all__ = ['flatten']
 

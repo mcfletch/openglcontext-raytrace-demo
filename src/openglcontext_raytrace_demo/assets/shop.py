@@ -6,7 +6,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw
 
-from OpenGLContext.bin.showcase.assets import kit, materials, signs
+from openglcontext_raytrace_demo.assets import kit, materials, signs
 
 __all__ = ['shop_window']
 

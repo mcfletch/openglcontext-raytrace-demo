@@ -1,6 +1,6 @@
 """The daytime buildings of the bridge scene: rows of blocks that line the street and the canal, mid-rise blocks beyond them and towers on the skyline.
 
-A block is a box whose walls wear one bay of a facade (:func:`~OpenGLContext.bin.showcase.bridgemap.bay_tile`) repeated by the metre, so a floor
+A block is a box whose walls wear one bay of a facade (:func:`~openglcontext_raytrace_demo.bridgemap.bay_tile`) repeated by the metre, so a floor
 is a whole number of bays high and a wall a whole number across.  Windows are glass that reflects the sky; nothing glows.  The same
 ``seed`` plans the same buildings.  No GL.
 """
@@ -11,13 +11,13 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import bridgedecals, bridgefacade, bridgemap, bridgeplan, build
-from OpenGLContext.bin.showcase.assets import kit as assetkit
 from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.imagedata import ImageDataTexture
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
 from OpenGLContext.scenegraph.surfaces import Geometry
+
+from openglcontext_raytrace_demo import bridgedecals, bridgefacade, bridgemap, bridgeplan, build
+from openglcontext_raytrace_demo.assets import kit as assetkit
 
 __all__ = ['Block', 'DayTown', 'block_geometry', 'plan_row', 'plan_towers', 'wall']
 
@@ -140,7 +140,7 @@ class DayTown:
     """The nodes of the buildings: ``blocks`` planned by the caller, each wearing its kind's maps (or, with a ``style``, built with real openings, reveals, sills, shopfronts,
     balconies, cornices and a roof), and the roofs of the rest as one shape.
 
-    ``detail`` scales the resolution of the facade maps; ``materials`` is the scene's :class:`~OpenGLContext.bin.showcase.materials.Materials`.
+    ``detail`` scales the resolution of the facade maps; ``materials`` is the scene's :class:`~openglcontext_raytrace_demo.materials.Materials`.
     A styled block that stands within ``near`` metres of the origin along z has every wall's frames, sills, shutters, balconies and awnings; one farther off has
     the walls, reveals and glass.
     """
@@ -261,8 +261,9 @@ class DayTown:
         if name == 'glass_room':
             return PhysicalMaterial(baseTexture=ImageDataTexture(image=bridgefacade.interior_atlas(3)), baseColor=(1.0, 1.0, 1.0), metallic=0.0, roughness=0.06)
         if name == 'glass_shop':
-            from OpenGLContext.bin.showcase.textures import shop_interior  # noqa: PLC0415 only the shopfronts need it
             from PIL import Image  # noqa: PLC0415 only the shopfronts need it
+
+            from openglcontext_raytrace_demo.textures import shop_interior  # noqa: PLC0415 only the shopfronts need it
             return PhysicalMaterial(baseTexture=ImageDataTexture(image=Image.fromarray(shop_interior((512, 256), 5), 'RGB')), baseColor=(0.8, 0.8, 0.8), metallic=0.0, roughness=0.06)
         if name == 'shutter':
             from PIL import Image, ImageDraw  # noqa: PLC0415 only the shutters need it

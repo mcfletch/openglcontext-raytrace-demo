@@ -2,7 +2,7 @@
 
 :class:`Garden` builds the scenegraph: a lawn with a promenade across it and a pond beside it, palms and broad-leaved trees, flowering
 borders with shrubs behind them, long grass, benches and people, and a skyline in haze beyond the trees.  The leaves are alpha-cut cards
-whose pictures have veins and a variation of colour (:mod:`~OpenGLContext.bin.showcase.gardenmap`) and whose materials let light through
+whose pictures have veins and a variation of colour (:mod:`~openglcontext_raytrace_demo.gardenmap`) and whose materials let light through
 (``diffuseTransmission``), so a leaf with the sun behind it glows.  What the scene shows of the engine:
 
 * the traced shadow of the sun through the canopy falls on the path and the people as a mottle of light, since the rays test each leaf
@@ -20,14 +20,14 @@ from collections.abc import Iterable
 from typing import Any, ClassVar
 
 import numpy as np
-
-from OpenGLContext.bin.showcase import bridgemap, bridgeplan, build, daytown, flatten, gardenmap
-from OpenGLContext.bin.showcase.cast import Cast, routes_of
-from OpenGLContext.bin.showcase.materials import Materials, paint
 from OpenGLContext.scenegraph import basenodes, dusksky, surfaces
 from OpenGLContext.scenegraph.fog import Fog
 from OpenGLContext.scenegraph.vegetation.wind import WindSway
 from OpenGLContext.scenegraph.weather import Weather
+
+from openglcontext_raytrace_demo import bridgemap, bridgeplan, build, daytown, flatten
+from openglcontext_raytrace_demo.cast import Cast, routes_of
+from openglcontext_raytrace_demo.materials import Materials, paint
 
 __all__ = ['EXTENT', 'Garden', 'POND', 'SUN_AZIMUTH', 'TIMES', 'WALKS', 'ground_height']
 
@@ -102,7 +102,7 @@ class Garden:
 
     def __init__(self, detail: float = 1.0, seed: int = 1, *, omit: Iterable[str] = (), time: int = 0, windspeed: float = 5.0, clock: float = -1.0,
                  towers: int = 7, people: bool = True) -> None:
-        from OpenGLContext.scenegraph.hdrbackground import HDRBackground
+        from OpenGLContext.scenegraph.hdrbackground import HDRBackground  # noqa: PLC0415 only this function needs it
 
         self.detail = detail
         self.seed = seed
@@ -154,8 +154,9 @@ class Garden:
     @staticmethod
     def viewpoint(name: str, seconds: float = 0.0) -> Any:
         """A ``Viewpoint`` at the eye of the camera path ``name`` at ``seconds``, facing what the path looks at."""
-        from OpenGLContext.bin.showcase.main import path_file  # noqa: PLC0415 the path files are the command's
         from OpenGLContext.viewer.camerapath import CameraPath  # noqa: PLC0415 only the viewpoint needs it
+
+        from openglcontext_raytrace_demo.main import path_file  # noqa: PLC0415 the path files are the command's
 
         eye, yaw, pitch = CameraPath.read(path_file(name)).pose_at(seconds)
         return Garden._facing(eye, yaw, pitch, name)
@@ -191,7 +192,7 @@ class Garden:
         add('bed', pbr(bridgemap.canal_bed((8.0, 8.0), px(20.0), 71)))
         add('roof_tar', paint((0.09, 0.09, 0.095), 0.9))
         m = self.m
-        m['galvanised']  # noqa: B018 made now so the first use is not a pause
+        m['galvanised']
 
     # -- the ground --------------------------------------------------------------------
     def _terrain(self) -> None:
@@ -212,7 +213,7 @@ class Garden:
         self.children += nodes
 
     def _pond(self) -> None:
-        from OpenGLContext.scenegraph.water import BREEZE, water_surface
+        from OpenGLContext.scenegraph.water import BREEZE, water_surface  # noqa: PLC0415 only this function needs it
 
         x0, x1, z0, z1 = POND
         sheet = water_surface(x0, x1, z0, z1, level=WATER_LEVEL, resolution=129, style=BREEZE, on_gpu=True)
@@ -293,7 +294,7 @@ class Garden:
             Garden._pool(child)
 
     def _populate(self) -> None:
-        from OpenGLContext.bin.showcase.assets import lamps, people, props, vegetation
+        from openglcontext_raytrace_demo.assets import lamps, people, props, vegetation  # noqa: PLC0415 only this function needs it
 
         rng = self.rng
         # palms along the promenade, on the south side so that their fronds stand over it, and fewer on the north

@@ -1,6 +1,6 @@
 """Vegetation: palms, a broad-leaved tree, shrubs, a clipped hedge and the grass of pavement cracks.
 
-Trunks and limbs are tapered tubes (:func:`~OpenGLContext.bin.showcase.assets.kit.tube`).  Fronds and leaves are cards cut out by their
+Trunks and limbs are tapered tubes (:func:`~openglcontext_raytrace_demo.assets.kit.tube`).  Fronds and leaves are cards cut out by their
 alpha (``foliage.frond``, ``foliage.leaf``, ``foliage.grass``), bent along arcs so a frond arches and droops and folds along its midrib.
 The crown of a palm is three child transforms (``crown.outer``, ``crown.mid``, ``crown.inner``) that pivot at the top of the trunk, so
 a scene can sway the fronds with a rotation of each, a few transforms per palm in place of one per frond.
@@ -12,14 +12,13 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
-
-from PIL import Image
-
-from OpenGLContext.bin.showcase import gardenmap
-from OpenGLContext.bin.showcase.assets import kit, materials, textures
 from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.imagedata import ImageDataTexture
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
+from PIL import Image
+
+from openglcontext_raytrace_demo import gardenmap
+from openglcontext_raytrace_demo.assets import kit, materials, textures
 
 __all__ = ['flower_bed', 'grass_edge', 'grass_patch', 'hedge', 'palm', 'shrub', 'tree']
 
