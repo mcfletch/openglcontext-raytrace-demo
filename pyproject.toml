@@ -1,0 +1,146 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openglcontext-raytrace-demo"
+# Read from src/openglcontext_raytrace_demo/__init__.py -- see
+# [tool.setuptools.dynamic]. One definition, because
+# .github/workflows/release.yml decides whether to publish by reading
+# ``__version__``, and a second copy here that drifted from it would mean the
+# version checked against PyPI was not the version built.
+dynamic = ["version"]
+description = "Scenes for OpenGLContext's Vulkan ray options: a petrol station at dusk, a street and canal under a highway, a park, and the content library they are dressed from."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "CC0-1.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Mike C. Fletcher", email = "mcfletch@vrplumber.com" }]
+keywords = ["OpenGLContext", "Vulkan", "ray tracing", "global illumination", "demo", "3D"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics :: 3D Rendering",
+]
+dependencies = [
+    "OpenGLContext>=3.0.0a9",
+    "numpy>=2.0",
+    "pillow>=12.3",
+    "fonttools>=4.40",
+    "opengl_extrusions>=1.2.1a1",
+]
+
+[project.optional-dependencies]
+# The people of the scenes are skinned glTF figures that opengl_people generates
+# (python -m openglcontext_raytrace_demo.assets.figures); a program that finds
+# the files already generated does not need it.
+people = ["opengl_people"]
+test = ["pytest>=7", "pytest-timeout", "tomli; python_version < '3.11'"]
+dev = ["openglcontext-raytrace-demo[test]", "ruff", "mypy"]
+
+[project.urls]
+Homepage = "https://github.com/mcfletch/openglcontext-raytrace-demo"
+Repository = "https://github.com/mcfletch/openglcontext-raytrace-demo"
+
+[project.scripts]
+oglc-showcase = "openglcontext_raytrace_demo.main:main"
+oglc-bridge = "openglcontext_raytrace_demo.bridge_main:main"
+oglc-garden = "openglcontext_raytrace_demo.garden_main:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "openglcontext_raytrace_demo.__version__" }
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# The camera paths the commands play.
+openglcontext_raytrace_demo = ["py.typed", "paths/*.json"]
+
+[tool.openglcontext-checks]
+# The OGC rules (openglcontext-checks) this project is clean of, held by the
+# workspace preflight.
+select = ["OGC101", "OGC102", "OGC111", "OGC121", "OGC131", "OGC141", "OGC151", "OGC161", "OGC171", "OGC201", "OGC221", "OGC222", "OGC223", "OGC232"]
+
+[tool.openglcontext-checks.scopes]
+# The pytest modules, which the test rules (OGC221 to OGC223) read.
+test = ["tests/**", "**/test_*.py", "**/conftest.py"]
+# The programs OGC161 does not read: files run by path, whose module level is their start-up.
+script = ["scripts/*.py"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "B",    # flake8-bugbear
+    "I",    # import ordering
+    "PGH003", "PGH004",  # a type: ignore or noqa names the codes it silences
+    "PLE0604", "PLE0605",  # __all__ is a list or tuple of strings
+    "TID251",  # the raw forms the engine has an API for (banned-api, below)
+    "RUF100",  # every noqa silences something
+    "PLC0415",  # imports are at the top of the module, or say why not
+]
+ignore = [
+    "E501",   # line too long: the scenes' prose and tables are kept to the width they read at
+    "E741",   # ambiguous name: x/y/z read naturally as coordinates
+    "B905",   # zip() without strict=: ragged zips are deliberate
+]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+# The workspace's banned-api list (openglcontext/plans/DEFECT-PREVENTION.md):
+# the raw form, and the engine API that replaces it.
+"urllib.request.urlopen".msg = "fetch through OpenGLContext.loaders.resolver"
+"shutil.rmtree".msg = "replace or remove a directory through OpenGLContext.atomicfiles"
+"shutil.move".msg = "move a finished file or directory into place through OpenGLContext.atomicfiles"
+"os.rename".msg = "os.rename refuses an existing target on Windows; use os.replace, or OpenGLContext.atomicfiles"
+"os.environ".msg = "read a switch through OpenGLContext.renderoptions, or in the program's start-up"
+"os.getenv".msg = "read a switch through OpenGLContext.renderoptions"
+"os._exit".msg = "exit through OpenGLContext.processexit.flush_and_exit"
+
+[tool.ruff.lint.per-file-ignores]
+# The scripts are programs: they set the process environment and end their own process.
+"scripts/*" = ["TID251"]
+# A test sets the environment of the process it starts, and imports what it builds where it builds it.
+"tests/*" = ["TID251", "PLC0415"]
+
+[tool.mypy]
+# 3.12 rather than the 3.10 floor in ``requires-python``: numpy's own stubs use
+# 3.12 type syntax, so checking against 3.10 fails before it reaches any code
+# here. What the floor promises is checked by the test suite, which runs on it.
+python_version = "3.12"
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = false
+
+[[tool.mypy.overrides]]
+module = ["fontTools.*", "opengl_people", "opengl_people.*", "ttfquery", "ttfquery.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The engine's plugin: among its settings, the renderer configuration each test starts from.
+addopts = "-ra -p OpenGLContext.testing.plugin"
+timeout = 600
+
+# uv decides whether its cached metadata for a source tree is still current
+# from pyproject.toml, setup.py and setup.cfg alone. This project's version
+# lives in src/openglcontext_raytrace_demo/__init__.py, so name that file too.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/openglcontext_raytrace_demo/__init__.py" }]

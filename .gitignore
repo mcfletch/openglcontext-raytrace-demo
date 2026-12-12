@@ -1,0 +1,16 @@
+*.egg-info/
+*.py[cod]
+__pycache__/
+build/
+dist/
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.oglc-check-cache/
+.tox/
+.venv/
+/.claude/
+# Frames written by --at and the figure scripts when pointed at the checkout.
+/*.png
+/*.jpg

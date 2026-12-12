@@ -1,0 +1,103 @@
+name: tests
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+  workflow_dispatch:
+  # `release.yml` runs this on every push to main and then decides whether the
+  # version is worth publishing, so main is covered from there rather than by a
+  # `push:` trigger here, which would run the whole matrix twice per push.
+  workflow_call:
+
+env:
+  # The scenes use the Vulkan renderer, the ray options, the interiors, the
+  # character routes and the population that are in the engine's development
+  # branch and not yet in a release, so the engine and the bindings come from
+  # the branches that are being developed against.
+  ENGINE_BRANCH: develop
+  # pyjoltphysics, the engine's physics, is not on PyPI yet. Remove the
+  # `pyjoltphysics @ git+...` lines below once it is.
+
+jobs:
+  test:
+    name: ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # `--pre` throughout: most of the stack (PyOpenGL 4.0.0, PyVRML97,
+      # simpleparse, TTFQuery) carries pre-release versions, which pip skips by
+      # default.
+      - name: Install the engine from its development branch
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --pre \
+            "PyOpenGL @ git+https://github.com/mcfletch/pyopengl@${ENGINE_BRANCH}" \
+            "pyjoltphysics @ git+https://github.com/mcfletch/pyjoltphysics@develop" \
+            "OpenGLContext @ git+https://github.com/mcfletch/openglcontext@${ENGINE_BRANCH}"
+
+      - name: Install the scenes
+        run: python -m pip install --pre -e ".[test]"
+
+      # No Vulkan device on the runner: the tests that draw skip themselves, and
+      # what runs is the half that builds each scene, its assets and its camera
+      # paths without a GPU.
+      - name: Run the suite
+        run: python -m pytest -q
+
+  quality:
+    name: lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          # 3.12 rather than the 3.10 floor: numpy's stubs use 3.12 type syntax,
+          # matching `python_version` under [tool.mypy].
+          python-version: "3.12"
+
+      - name: Install the engine and the scenes
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --pre \
+            "PyOpenGL @ git+https://github.com/mcfletch/pyopengl@${ENGINE_BRANCH}" \
+            "pyjoltphysics @ git+https://github.com/mcfletch/pyjoltphysics@develop" \
+            "OpenGLContext @ git+https://github.com/mcfletch/openglcontext@${ENGINE_BRANCH}"
+          python -m pip install --pre ".[dev]"
+
+      - name: ruff
+        run: ruff check .
+
+      - name: mypy
+        run: mypy src/openglcontext_raytrace_demo
+
+  install:
+    name: sdist installs clean
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      # `requires-python = ">=3.10"` is a claim about installing rather than
+      # about the test matrix, so it is checked where a user meets it.
+      - name: Build and install the sdist
+        run: |
+          python -m pip install --upgrade pip build
+          python -m pip install --pre \
+            "PyOpenGL @ git+https://github.com/mcfletch/pyopengl@${ENGINE_BRANCH}" \
+            "pyjoltphysics @ git+https://github.com/mcfletch/pyjoltphysics@develop" \
+            "OpenGLContext @ git+https://github.com/mcfletch/openglcontext@${ENGINE_BRANCH}"
+          python -m build --sdist
+          python -m pip install --pre dist/*.tar.gz
+      - name: Import it from somewhere that is not the checkout
+        run: cd /tmp && python -c "import openglcontext_raytrace_demo as m; print(m.__version__)"
