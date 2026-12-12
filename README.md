@@ -8,6 +8,18 @@ Three scenes that draw with OpenGLContext's Vulkan renderer and every ray option
 | `oglc-bridge` | A street and a canal in full sun under a highway on piers, drawn with traced global illumination: the underside of the deck is lit by the sunlit ground beside it. |
 | `oglc-garden` | A park in the afternoon: a promenade across a lawn, flowering borders, palms and broad-leaved trees in the wind, a pond, benches and lamps. |
 
+![The petrol station at dusk from above: a sloped canopy edged with red neon, a lattice mast carrying a tyre and a neon arrow, cars, people, palms and a skyline in haze](docs/images/showcase-hero.jpg)
+
+`oglc-showcase`, the crane path.
+
+![A canal and a street under a highway on piers, in full sun, with a bicycle and bench on the quay and palms along the far bank](docs/images/bridge-quay.jpg)
+
+`oglc-bridge`, the quay path.
+
+![A paved promenade through a park, between flowering borders and broad-leaved trees, with palms and people ahead](docs/images/garden-walk.jpg)
+
+`oglc-garden`, the walk path.
+
 The scenes use OpenGLContext's public API only. The package is `openglcontext_raytrace_demo`; `assets/` holds the cars, lamps,
 vegetation, people, shopfronts, signs, pumps, bikes, furniture and props, each a function that returns a scene node, and `paths/` the camera paths.
 [docs/showcase.rst](docs/showcase.rst) describes the scenes, the library and the measurements of each.
