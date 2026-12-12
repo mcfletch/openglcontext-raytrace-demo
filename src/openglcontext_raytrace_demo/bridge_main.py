@@ -16,6 +16,7 @@ def build_parser() -> Any:
     from OpenGLContext import apioption  # noqa: PLC0415 kept with the command line
 
     from openglcontext_raytrace_demo.bridge import TIMES, Bridge  # noqa: PLC0415 kept with the command line
+    from openglcontext_raytrace_demo.main import car_arguments  # noqa: PLC0415 kept with the command line
 
     parser = argparse.ArgumentParser(prog='oglc-bridge', description=(__doc__ or '').split('\n\n')[0], epilog='keys:\n' + Bridge.help(),
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -37,7 +38,7 @@ def build_parser() -> Any:
     parser.add_argument('--time', type=int, choices=range(len(TIMES)), default=0, help='the time of day to start at: ' + ', '.join('%d %s' % (k, n) for k, (n, _) in enumerate(TIMES)))
     parser.add_argument('--omit', default='', metavar='PARTS', help='leave out parts of the scene, to measure them: a comma list of people, skyline, palms, highway, flora, dress, facades, films')
     parser.add_argument('--no-traffic', action='store_true', help='leave out the cars and bicycles that move')
-    parser.add_argument('--cars', metavar='DIR', help='draw the cars from the modelled .glb files in DIR (<model>/<model>.glb) where there is a model for them')
+    car_arguments(parser)
     apioption.add_api_argument(parser)
     return parser
 
@@ -75,5 +76,5 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     return play(options, definition_fields(options),
                 lambda: Bridge(options.detail, traffic=not options.no_traffic, omit=[part for part in options.omit.split(',') if part], time=options.time,
-                              models=car_models(options.cars)), PATHS,
+                              models=car_models(options.cars, options.procedural_cars)), PATHS,
                 title='OpenGLContext bridge')

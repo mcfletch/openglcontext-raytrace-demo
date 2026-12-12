@@ -14,20 +14,29 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Optional
 
-__all__ = ['PATHS', 'arguments', 'car_models', 'main', 'path_file', 'play']
+__all__ = ['PATHS', 'arguments', 'car_arguments', 'car_models', 'main', 'path_file', 'play']
 
 #: The camera paths, by the key that plays each.
 PATHS: dict[str, str] = {'1': 'hero', '2': 'walk', '3': 'drive'}
 _DIRECTORY = Path(__file__).parent / 'paths'
 
 
-def car_models(directory: Optional[str]) -> Any:
-    """The :class:`~openglcontext_raytrace_demo.assets.gltfcars.CarModels` of ``directory``, or None where no directory is named."""
-    if not directory:
-        return None
-    from openglcontext_raytrace_demo.assets.gltfcars import CarModels  # noqa: PLC0415 only a run that names a directory reads the files
+def car_models(directory: Optional[str], procedural: bool = False) -> Any:
+    """The :class:`~openglcontext_raytrace_demo.assets.gltfcars.CarModels` a scene draws its cars from, or None for the procedural cars.
 
-    return CarModels(directory)
+    ``directory`` is ``--cars`` and ``procedural`` is ``--procedural-cars``; with neither, the modelled cars are those of the installed content pack.
+    """
+    from openglcontext_raytrace_demo.assets import carpack  # noqa: PLC0415 only a run that builds a scene reads the files
+
+    return carpack.models_for(directory, procedural=procedural)
+
+
+def car_arguments(parser: Any) -> None:
+    """Add ``--cars`` and ``--procedural-cars`` to ``parser``."""
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument('--cars', metavar='DIR', help='draw the cars from the modelled .glb files in DIR (<model>/<model>.glb) where there is a model for them, '
+                                                      'in place of the blender-vehicles/cars content pack')
+    source.add_argument('--procedural-cars', action='store_true', help='draw the procedural cars even where the blender-vehicles/cars content pack is installed')
 
 
 def path_file(name: str) -> Path:
@@ -60,7 +69,7 @@ def build_parser() -> Any:
     parser.add_argument('--no-weather', action='store_true', help='start without the weather option')
     parser.add_argument('--omit', default='', metavar='PARTS', help="leave out parts of the scene, to measure them: a comma list of litter, midrise, people, planters, sway")
     parser.add_argument('--no-traffic', action='store_true', help='leave out the cars that drive the road')
-    parser.add_argument('--cars', metavar='DIR', help='draw the cars from the modelled .glb files in DIR (<model>/<model>.glb) where there is a model for them')
+    car_arguments(parser)
     parser.add_argument('--gi', action='store_true', help='start with traced global illumination, which costs about 27 ms a frame at 4K from 1080p')
     parser.add_argument('--no-fog', action='store_true', help='start with no volumetric fog')
     parser.add_argument('--fog-density', type=float, default=1.0, help='a scale on the haze\'s extinction')
@@ -216,7 +225,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             showcase.press('n', definition)
 
     return play(options, definition_fields(options),
-                lambda: Showcase(options.detail, traffic=not options.no_traffic, omit=[part for part in options.omit.split(',') if part], models=car_models(options.cars)), PATHS,
+                lambda: Showcase(options.detail, traffic=not options.no_traffic, omit=[part for part in options.omit.split(',') if part], models=car_models(options.cars, options.procedural_cars)), PATHS,
                 title='OpenGLContext showcase', setup=setup)
 
 

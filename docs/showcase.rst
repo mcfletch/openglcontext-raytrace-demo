@@ -437,18 +437,30 @@ lights beside them, which ``rayTracedGI`` gathers (OpenGLContext ``docs/vulkan.r
 Modelled cars
 -------------
 
-``--cars DIR`` on ``oglc-showcase`` and ``oglc-bridge`` draws the cars from modelled glTF files in ``DIR``, one file for each
-model at ``DIR/<model>/<model>.glb`` or ``DIR/<model>.glb``, in place of the procedural cars. The models are ``coupe50``, ``wagon79``,
-``cargovan75`` and ``fullvan75`` (the cars of the ``blender-vehicles`` repository, whose ``tools/run.py --export`` writes them to
-``out/<model>/``). A ``sedan`` is a ``coupe50`` or a ``wagon79``, an ``suv`` a ``wagon79`` or a ``fullvan75`` and a ``pickup`` a
-``cargovan75`` or a ``fullvan75``, chosen by the car's seed; a model missing from ``DIR`` leaves its kinds to the models that are
-there. The police car and the car with underglow stay procedural. A car file is read once for each paint, and the cars of one model
-and colour share its nodes. The headlamps and tail lamps glow where the scene lights its cars; the files carry ``MSFT_lod``
-levels, which draw from the distance a car covers on screen.
+``oglc-showcase`` and ``oglc-bridge`` draw their cars from modelled glTF files where the ``blender-vehicles/cars`` content pack is
+installed, and from the procedural cars of ``assets/cars.py`` where it is not. Each run logs which at INFO ("cars: modelled, from the
+blender-vehicles/cars content pack in ..." or "cars: procedural; ...").
+
+The pack is the ``.glb`` files the ``blender-vehicles`` repository exports (``tools/run.py --export``), archived by its
+``release-assets.py``. ``./release-assets.py --install`` there unpacks it into the content store of the ``blender-vehicles``
+application, ``<user data directory>/blender-vehicles/content/packs/blender-vehicles/cars/``, and keeps the registry that declares it
+beside it. ``assets.carpack.installed_directory()`` reads the store with ``ContentStore('blender-vehicles')``, looks the key up with
+``catalog.pack_for_key`` and answers the directory, or None where the registry or the pack is absent.
+
+``--cars DIR`` reads ``DIR`` in place of the store, with one file for each model at ``DIR/<model>/<model>.glb`` or
+``DIR/<model>.glb``, and ``--procedural-cars`` draws the procedural cars where the pack is installed. The two exclude each other.
+
+The models are ``coupe50``, ``wagon79``, ``cargovan75`` and ``fullvan75``. A ``sedan`` is a ``coupe50`` or a ``wagon79``, an ``suv`` a
+``wagon79`` or a ``fullvan75`` and a ``pickup`` a ``cargovan75`` or a ``fullvan75``, chosen by the car's seed; a model missing from the
+directory leaves its kinds to the models that are there. The police car and the car with underglow stay procedural. A car file is read
+once for each paint, and the cars of one model and colour share its nodes. The headlamps and tail lamps glow where the scene lights its
+cars; the files carry ``MSFT_lod`` levels, which draw from the distance a car covers on screen.
 
 .. code-block:: console
 
-   $ oglc-bridge --cars ~/cars --at quay:9
+   $ oglc-bridge --at quay:9                    # the installed pack, else procedural cars
+   $ oglc-bridge --cars ~/cars --at quay:9      # the files in ~/cars
+   $ oglc-bridge --procedural-cars --at quay:9
 
 What is in it
 -------------
