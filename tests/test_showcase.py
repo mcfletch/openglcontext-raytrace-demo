@@ -90,17 +90,17 @@ class TestTheKeys:
 
     def test_the_cloud_key_steps_clear_broken_overcast_and_repaints_the_sky(self):
         local = Showcase(detail=0.25, towers=3)
-        overcast = np.array(local.sky._equirect, copy=True)
+        overcast = np.array(local.sky.panorama, copy=True)
         assert local.press('c', ContextDefinition()) == 'cloud: clear' and local.weather.overcast == 0.0
-        assert not np.array_equal(local.sky._equirect, overcast)
+        assert not np.array_equal(local.sky.panorama, overcast)
         assert local.press('c', ContextDefinition()) == 'cloud: broken' and local.weather.overcast == 0.5
-        assert local.press('c', ContextDefinition()) == 'cloud: overcast' and np.array_equal(local.sky._equirect, overcast)
+        assert local.press('c', ContextDefinition()) == 'cloud: overcast' and np.array_equal(local.sky.panorama, overcast)
 
     def test_time_of_day_changes_the_sky_and_wraps(self):
         local = Showcase(detail=0.25, towers=3)
-        first = np.array(local.sky._equirect, copy=True)
+        first = np.array(local.sky.panorama, copy=True)
         assert local.press('n', ContextDefinition()) == 'time: %s' % TIMES[1][0]
-        assert local.sky._equirect.mean() < first.mean()
+        assert local.sky.panorama.mean() < first.mean()
         local.press('n', ContextDefinition())
         assert local.press('n', ContextDefinition()) == 'time: %s' % TIMES[0][0]
 

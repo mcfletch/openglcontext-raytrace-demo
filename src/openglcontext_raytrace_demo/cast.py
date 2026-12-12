@@ -235,8 +235,8 @@ class Cast:
         found: list[float] = []
         population = self.population
         rects = np.asarray(list(boxes), dtype='d').reshape(-1, 5)
-        for row in np.flatnonzero(population._driven):
-            walker = population._walker_of[int(row)]
+        for row in population.driven_rows():
+            walker = population.walker_of(int(row))
             route = population.walkers.routes[int(population.walkers.route[walker])]
             stations = np.linspace(0.0, route.length, max(2, int(route.length / 0.25)))
             places, tangent = route.sample(stations)

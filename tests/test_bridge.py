@@ -209,11 +209,11 @@ class TestTheKeys:
 
     def test_the_time_key_moves_the_sun_and_changes_the_sky_and_wraps(self):
         local = Bridge(detail=0.25, towers=2, traffic=False, omit=['people', 'skyline', 'palms'])
-        first = np.array(local.sky._equirect, copy=True)
+        first = np.array(local.sky.panorama, copy=True)
         before = np.asarray(local.sun.direction).copy()
         assert TIMES[1][0] in local.press('n', ContextDefinition())
         assert local.sun.direction[1] != before[1]
-        assert not np.array_equal(local.sky._equirect, first)
+        assert not np.array_equal(local.sky.panorama, first)
         assert np.allclose(-np.asarray(local.sun.direction), local.sun_toward())
         local.press('n', ContextDefinition())
         local.press('n', ContextDefinition())

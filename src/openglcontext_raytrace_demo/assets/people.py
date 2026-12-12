@@ -100,18 +100,15 @@ def _product(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def _pose_with(model: Any, turns: dict[Any, tuple[float, ...]]) -> None:
-    """Pose the model as its clips say, with each joint node in ``turns`` turned on top, and skin it: the skin reads the mixer's pose arrays, not the nodes."""
+    """Pose the model as its clips say, with each joint node in ``turns`` turned on top, and skin it."""
     mixer = model.mixer
-    pose = mixer.pose()
-    weights: dict[int, np.ndarray] = {}
-    for layer in mixer.layers:
-        if layer.weight and layer.tracks:
-            mixer._apply_layer(layer, pose, weights)
-    for node, turn in turns.items():
-        slot = next(i for i, transform in enumerate(mixer.rig.transforms) if transform is node)
-        pose[1][slot] = _product(pose[1][slot], _quaternion(turn))
-    mixer._write(pose, weights)
-    mixer._reskin(pose)
+
+    def turn_joints(pose: Any) -> None:
+        for node, turn in turns.items():
+            slot = next(i for i, transform in enumerate(mixer.rig.transforms) if transform is node)
+            pose[1][slot] = _product(pose[1][slot], _quaternion(turn))
+
+    mixer.apply(turn_joints)
 
 
 def _bounds(model: Any) -> tuple[np.ndarray, np.ndarray]:

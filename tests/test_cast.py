@@ -40,11 +40,7 @@ class TestWhoPlaysWhat:
         cast.adopt([asset])
         assert clips_of(asset)['phone'] == ['Phone_Ear']
         slot = {n: asset.model.mixer.rig.slot_of[asset.model.humanoid.node(b)] for b, n in (('rightUpperArm', 0), ('rightLowerArm', 1))}
-        pose = asset.model.mixer.pose()
-        weights = {}
-        for layer in asset.model.mixer.layers:
-            if layer.tracks:
-                asset.model.mixer._apply_layer(layer, pose, weights)
+        pose = asset.model.mixer.blended_pose()
         for bone, quaternion in PHONE_ARM.items():
             got = pose[1][asset.model.mixer.rig.slot_of[asset.model.humanoid.node(bone)]]
             assert abs(float(np.dot(got, quaternion))) == pytest.approx(1.0, abs=1e-3)
@@ -75,32 +71,34 @@ class TestWhoPlaysWhat:
         walking = placed(people.pedestrian(3, 'walk'), 1.0, -30.0, 0.0)
         lost = placed(people.pedestrian(4, 'walk'), 30.0, -30.0)
         near, far = cast.add(walking), cast.add(lost)
-        assert cast.population._driven[near] and not cast.population._driven[far]
+        assert cast.population.is_driven(near) and not cast.population.is_driven(far)
         assert clips_of(lost)['base'] == ['Idle_Loop']
 
     def test_a_cyclist_near_a_road_rides_it_and_the_vehicle_is_left_out_of_what_is_merged(self):
         cast = Cast(ROUTES)
         bike = placed(people.cyclist(), -10.0, -8.2, -math.pi / 2)
         row = cast.add(bike)
-        assert cast.population._driven[row] and bike in cast.moving and cast.population.kind[row] == 2
+        assert cast.population.is_driven(row) and bike in cast.moving and cast.population.kind[row] == 2
 
     def test_a_cyclist_away_from_any_road_is_pedalled_by_whatever_moves_it(self):
         cast = Cast(ROUTES)
         bike = placed(people.cyclist(), 0.0, -30.0)
         row = cast.add(bike)
-        assert not cast.population._driven[row] and row in cast.population._carried
+        assert not cast.population.is_driven(row) and cast.population.is_carried(row)
 
     def test_walkers_pace_and_lane_are_their_own(self):
         cast = Cast(ROUTES)
         rows = [cast.add(placed(people.pedestrian(k, 'walk'), 0.0, -10.0 - 4.0 * k, math.pi)) for k in range(1, 5)]
-        paces = {round(float(cast.population.walkers.pace[cast.population._walker_of[r]]), 4) for r in rows}
+        paces = {round(float(cast.population.walkers.pace[cast.population.walker_of(r)]), 4) for r in rows}
         assert len(paces) == 4 and all(1.1 <= p <= 1.45 for p in paces)
 
 
 def _lowest_points(model, below=0.06):
     """The posed meshes' vertices that are at the soles of the feet at rest, as a list of (mesh, rows)."""
     found = []
-    for skin, *_rest in model.mixer._skin_plans:
+    for skin in model.mixer.skins:
+        if getattr(skin, 'joints', None) is None or getattr(skin, 'inverse_bind', None) is None:
+            continue
         for mesh in skin.meshes:
             rest = np.asarray(mesh.positions)
             rows = np.flatnonzero(rest[:, 1] < below)
@@ -122,7 +120,7 @@ class TestTheFeetStayOnTheGround:
         assert parts
         for _ in range(120):
             population.update(1 / 60.0)
-        speed = float(population.walkers.pace[population._walker_of[row]])
+        speed = float(population.walkers.pace[population.walker_of(row)])
         angle = float(asset.rotation[1] * asset.rotation[3]) + math.pi
         cos, sin = math.cos(angle), math.sin(angle)
         heights, xs, zs = [], [], []
@@ -175,17 +173,17 @@ class TestTheScenesRoutes:
         dogs = [a for a in scene.placed + getattr(scene, 'moving', []) if getattr(a, 'activity', '') == 'dog']
         assert len(scene.cast) == len(figures) + len(dogs) and len(figures) > 8
         population = scene.cast.population
-        driven = np.flatnonzero(population._driven)
+        driven = population.driven_rows()
         assert len(driven) >= 3
         for row in driven:
-            walker = population._walker_of[int(row)]
+            walker = population.walker_of(int(row))
             route = population.walkers.routes[int(population.walkers.route[walker])]
             _station, off = route.nearest(population.places[int(row)])
             assert abs(off) <= 0.6
 
     def test_the_figures_are_each_at_a_point_of_their_clips_of_their_own_after_a_few_seconds(self, scene):
         scene.cast.settle(3.0)
-        times = [round(float(track.time), 3) for track in scene.cast.population._tracks]
+        times = [round(float(track.time), 3) for track in map(scene.cast.population.track, range(len(scene.cast.population)))]
         assert len(set(times)) > 0.8 * len(times)
 
 
