@@ -35,8 +35,6 @@ pip install --pre \
 pip install --pre -e .            # or -e ".[people]" to generate the people
 ```
 
-In the OpenGL-dev workspace `uv sync` at the root installs it beside the engine.
-
 ## Run
 
 ```bash

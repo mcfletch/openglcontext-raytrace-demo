@@ -67,8 +67,7 @@ where = ["src"]
 openglcontext_raytrace_demo = ["py.typed", "paths/*.json"]
 
 [tool.openglcontext-checks]
-# The OGC rules (openglcontext-checks) this project is clean of, held by the
-# workspace preflight.
+# The OGC rules (openglcontext-checks) this project is clean of.
 select = ["OGC101", "OGC102", "OGC111", "OGC121", "OGC131", "OGC141", "OGC151", "OGC161", "OGC171", "OGC201", "OGC221", "OGC222", "OGC223", "OGC232"]
 
 [tool.openglcontext-checks.scopes]
@@ -101,8 +100,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-# The workspace's banned-api list (openglcontext/plans/DEFECT-PREVENTION.md):
-# the raw form, and the engine API that replaces it.
+# Each raw form, and the engine API that replaces it.
 "urllib.request.urlopen".msg = "fetch through OpenGLContext.loaders.resolver"
 "shutil.rmtree".msg = "replace or remove a directory through OpenGLContext.atomicfiles"
 "shutil.move".msg = "move a finished file or directory into place through OpenGLContext.atomicfiles"
