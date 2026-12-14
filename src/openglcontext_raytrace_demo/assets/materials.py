@@ -21,6 +21,7 @@ from OpenGLContext.scenegraph.imagedata import ImageDataTexture
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial, srgb_to_linear
 from PIL import Image
 
+from openglcontext_raytrace_demo import recipes
 from openglcontext_raytrace_demo.assets import textures
 
 __all__ = ['appearance', 'hex_colour', 'is_blended', 'is_solid', 'material', 'names', 'register', 'image_material']
@@ -147,7 +148,7 @@ def _dynamic(name: str) -> Optional[_Entry]:
     return None
 
 
-def _textured(maps: surfaces.Maps, relief: float = 1.5, **factors: Any) -> PhysicalMaterial:
+def _textured(maps: surfaces.Maps | surfaces.MapRecipe, relief: float = 1.5, **factors: Any) -> PhysicalMaterial:
     material = surfaces.pbr_material(maps, relief=relief, **factors)
     assert isinstance(material, PhysicalMaterial)
     return material
@@ -156,14 +157,14 @@ def _textured(maps: surfaces.Maps, relief: float = 1.5, **factors: Any) -> Physi
 def car_paint(colour: tuple[float, float, float], flake: float = 0.0) -> PhysicalMaterial:
     """Clear-coated automotive enamel of a linear ``colour``; ``flake`` above 0 adds metallic flake."""
     seed = int(sum(colour) * 1000) % 1000
-    maps = textures.orange_peel_maps(256, colour, flake, seed)
+    maps = recipes.recipe(textures.orange_peel_maps, 256, colour, flake, seed)
     return _textured(maps, relief=0.2, clearcoat=1.0, clearcoatRoughness=0.03)
 
 
 def enamel(colour: tuple[float, float, float], wear: float = 0.5) -> PhysicalMaterial:
     """Enamel on steel left outdoors: streaked with grime, chipped and rusting at the chips."""
     seed = int(sum(colour) * 1000) % 1000
-    return _textured(textures.painted_metal_maps(512, colour, wear, 0.55, seed), relief=2.0)
+    return _textured(recipes.recipe(textures.painted_metal_maps, 512, colour, wear, 0.55, seed), relief=2.0)
 
 
 def neon(colour: tuple[float, float, float], strength: float = 14.0) -> PhysicalMaterial:
@@ -185,7 +186,7 @@ def lens(colour: tuple[float, float, float], strength: float = 5.0) -> PhysicalM
 def plastic(colour: tuple[float, float, float]) -> PhysicalMaterial:
     """Moulded plastic of ``colour``."""
     seed = int(sum(colour) * 977) % 1000
-    return _textured(textures.plastic_maps(256, colour, seed), relief=1.2)
+    return _textured(recipes.recipe(textures.plastic_maps, 256, colour, seed), relief=1.2)
 
 
 # --- fixed names -----------------------------------------------------------------------------------------------
@@ -196,23 +197,23 @@ def _chrome() -> PhysicalMaterial:
 
 
 def _steel_brushed() -> PhysicalMaterial:
-    return _textured(surfaces.brushed_metal(256, (0.62, 0.63, 0.64), 0.32), relief=1.0)
+    return _textured(recipes.recipe(surfaces.brushed_metal, 256, (0.62, 0.63, 0.64), 0.32), relief=1.0)
 
 
 def _aluminium() -> PhysicalMaterial:
-    return _textured(surfaces.brushed_metal(256, ALUMINIUM, 0.22), relief=0.8)
+    return _textured(recipes.recipe(surfaces.brushed_metal, 256, ALUMINIUM, 0.22), relief=0.8)
 
 
 def _galvanized() -> PhysicalMaterial:
-    return _textured(textures.galvanized_maps(512, 3), relief=1.6)
+    return _textured(recipes.recipe(textures.galvanized_maps, 512, 3), relief=1.6)
 
 
 def _galvanized_dirty() -> PhysicalMaterial:
-    return _textured(textures.galvanized_maps(512, 11, grime=0.9), relief=1.6)
+    return _textured(recipes.recipe(textures.galvanized_maps, 512, 11, grime=0.9), relief=1.6)
 
 
 def _rubber() -> PhysicalMaterial:
-    return _textured(textures.rubber_maps(256, 2), relief=1.5)
+    return _textured(recipes.recipe(textures.rubber_maps, 256, 2), relief=1.5)
 
 
 def _tyre_sidewall() -> PhysicalMaterial:
@@ -241,7 +242,7 @@ def _sidewall_picture() -> surfaces.Maps:
 
 
 def _rim_alloy() -> PhysicalMaterial:
-    return _textured(surfaces.brushed_metal(256, (0.76, 0.77, 0.79), 0.2), relief=1.0)
+    return _textured(recipes.recipe(surfaces.brushed_metal, 256, (0.76, 0.77, 0.79), 0.2), relief=1.0)
 
 
 def _glass_dark() -> PhysicalMaterial:
@@ -257,25 +258,25 @@ def _glass_shop() -> PhysicalMaterial:
 
 
 def _lamp_housing() -> PhysicalMaterial:
-    return _textured(textures.painted_metal_maps(256, (0.35, 0.37, 0.38), 0.2, 0.5, 21, gloss=0.4), relief=1.2)
+    return _textured(recipes.recipe(textures.painted_metal_maps, 256, (0.35, 0.37, 0.38), 0.2, 0.5, 21, gloss=0.4), relief=1.2)
 
 
 def _concrete() -> PhysicalMaterial:
-    return _textured(textures.concrete_maps(512, 4), relief=2.2)
+    return _textured(recipes.recipe(textures.concrete_maps, 512, 4), relief=2.2)
 
 
 def _concrete_dark() -> PhysicalMaterial:
-    return _textured(textures.concrete_maps(512, 8, tone=0.3, stain=0.9), relief=2.2)
+    return _textured(recipes.recipe(textures.concrete_maps, 512, 8, tone=0.3, stain=0.9), relief=2.2)
 
 
 def _ground_neutral() -> PhysicalMaterial:
     value = 0.2 + 0.05 * textures.fbm2(256, 6, 6, 3, 4) + 0.02 * textures.fbm2(256, 64, 64, 4, 2)
     image = np.stack([value, value * 0.98, value * 0.95], axis=-1)
-    return _textured(surfaces.Maps(image, np.full((256, 256), 0.7), np.zeros((256, 256)), textures.fbm2(256, 64, 64, 4, 2)), relief=0.08)
+    return _textured(recipes.recipe(surfaces.Maps, image, np.full((256, 256), 0.7), np.zeros((256, 256)), textures.fbm2(256, 64, 64, 4, 2)), relief=0.08)
 
 
 def _asphalt() -> PhysicalMaterial:
-    return _textured(textures.asphalt_maps(512, 2), relief=2.5)
+    return _textured(recipes.recipe(textures.asphalt_maps, 512, 2), relief=2.5)
 
 
 def _wood_pallet() -> PhysicalMaterial:
@@ -291,7 +292,7 @@ def _wood_bench() -> PhysicalMaterial:
 
 
 def _bark_palm() -> PhysicalMaterial:
-    return _textured(textures.bark_rings_maps(512, 2), relief=3.0)
+    return _textured(recipes.recipe(textures.bark_rings_maps, 512, 2), relief=3.0)
 
 
 def _bark_tree() -> PhysicalMaterial:
@@ -337,21 +338,21 @@ def _hedge(gain: float = 1.0) -> PhysicalMaterial:
 def _soil() -> PhysicalMaterial:
     value = textures.fbm2(256, 8, 8, 2, 5)
     image = np.stack([0.12 + 0.1 * value, 0.08 + 0.07 * value, 0.05 + 0.04 * value], axis=-1)
-    return _textured(surfaces.Maps(image, np.full((256, 256), 0.95), np.zeros((256, 256)), value), relief=3.0)
+    return _textured(recipes.recipe(surfaces.Maps, image, np.full((256, 256), 0.95), np.zeros((256, 256)), value), relief=3.0)
 
 
 def _rust() -> PhysicalMaterial:
     value = textures.fbm2(256, 6, 6, 3, 5)
     image = np.stack([0.28 + 0.18 * value, 0.1 + 0.07 * value, 0.04 + 0.03 * value], axis=-1)
-    return _textured(surfaces.Maps(image, 0.7 + 0.25 * value, np.zeros((256, 256)), value), relief=3.0)
+    return _textured(recipes.recipe(surfaces.Maps, image, 0.7 + 0.25 * value, np.zeros((256, 256)), value), relief=3.0)
 
 
 def _black_trim() -> PhysicalMaterial:
-    return _textured(textures.plastic_maps(256, (0.012, 0.012, 0.014), 4, 0.55), relief=1.0)
+    return _textured(recipes.recipe(textures.plastic_maps, 256, (0.012, 0.012, 0.014), 4, 0.55), relief=1.0)
 
 
 def _rubber_seal() -> PhysicalMaterial:
-    return _textured(textures.rubber_maps(128, 7, 0.02), relief=1.0)
+    return _textured(recipes.recipe(textures.rubber_maps, 128, 7, 0.02), relief=1.0)
 
 
 def _wire() -> PhysicalMaterial:

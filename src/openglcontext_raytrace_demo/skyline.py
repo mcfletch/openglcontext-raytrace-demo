@@ -12,11 +12,13 @@ The same ``seed`` makes the same skyline.  No GL.
 """
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+from OpenGLContext import diskcache
 from OpenGLContext.scenegraph import interiors, surfaces
 from OpenGLContext.scenegraph.cells import CellLevels
 from OpenGLContext.scenegraph.facade import FacadeKit, Face, WindowStyle, replay
@@ -121,6 +123,24 @@ def tower_geometry(tower: Tower) -> tuple[Geometry, Geometry]:
     return sides, roof
 
 
+log = logging.getLogger(__name__)
+
+#: The modules whose source decides what the district's blocks are made of.
+DISTRICT_SOURCES = ('openglcontext_raytrace_demo.skyline', 'openglcontext_raytrace_demo.build', 'OpenGLContext.scenegraph.facade',
+                    'OpenGLContext.scenegraph.interiors', 'OpenGLContext.scenegraph.cells', 'OpenGLContext.scenegraph.surfaces')
+
+
+class _StoredKit:
+    """The geometry of a facade kit read back from the cache, which is all :meth:`Skyline._emit_facades` asks of one."""
+
+    def __init__(self, geometries: dict[str, Geometry]) -> None:
+        self._geometries = geometries
+
+    def geometries(self) -> dict[str, Geometry]:
+        """The geometry of each role the kit held."""
+        return self._geometries
+
+
 class Skyline:
     """The nodes of the towers, the blocks and their lamps.
 
@@ -145,7 +165,7 @@ class Skyline:
         self.nodes: list[Any] = []
         self.cells = CellLevels(self.CELL, len(LEVEL_DETAILS))
         self.chains: list[Any] = []
-        self._kits: dict[tuple[str, tuple[int, int], int], FacadeKit] = {}
+        self._kits: dict[tuple[str, tuple[int, int], int], FacadeKit | _StoredKit] = {}
         self._trim: list[dict[str, Geometry]] = []
         picture, self.atlas = interiors.room_atlas(8, 6, 48 if detail >= 1.0 else 24, seed)
         self._rooms_picture = picture
@@ -331,12 +351,30 @@ class Skyline:
 
     def _district(self, seed: int, detail: float, count: int = 150, midrise: bool = True) -> None:
         """Blocks between the site and the towers, 70 to 330 m out, from two storeys to ten, each of a kind with its own walls and windows; a row of
-        mid-rise buildings with lit shopfronts behind the station."""
+        mid-rise buildings with lit shopfronts behind the station.
+
+        The kits' geometry and the shopfronts are kept in the user's cache directory, by the seed, ``detail``, ``count``, ``midrise`` and the source
+        of the modules that build them, and read back where they are there.
+        """
+        glows = [self.m.add('shop%d' % n, emissive(colour, 2.8)) for n, colour in enumerate(((1.0, 0.7, 0.4), (0.2, 0.8, 1.0), (1.0, 0.2, 0.6), (1.0, 0.9, 0.7)))]
+        cache = diskcache.default('showcase-skyline')
+        key = cache.key('district', seed, float(detail), count, midrise, diskcache.fingerprint(*DISTRICT_SOURCES))
+        found = cache.load(key)
+        if found is not None:
+            try:
+                self._thaw_district(found, glows)
+                return
+            except (KeyError, IndexError, TypeError, ValueError) as error:
+                log.warning('the stored district is unusable (%s); it is built again', error)
+                self._kits.clear()
+        shopfronts = self._build_district(seed, detail, count, midrise, glows)
+        cache.store(key, self._freeze_district(shopfronts, glows))
+
+    def _build_district(self, seed: int, detail: float, count: int, midrise: bool, glows: list[Any]) -> build.Kit:
+        """The blocks of :meth:`_district` made; they are in :attr:`_kits`, and the kit of the shopfronts is the answer."""
         rng = np.random.default_rng(seed + 100)
         shopfronts = build.Kit()
-        tanks = build.Kit()
         # a row of mid-rise buildings behind the station, with lit shopfronts at street level, so the skyline stands behind a town
-        glows = [self.m.add('shop%d' % n, emissive(colour, 2.8)) for n, colour in enumerate(((1.0, 0.7, 0.4), (0.2, 0.8, 1.0), (1.0, 0.2, 0.6), (1.0, 0.9, 0.7)))]
         x = -92.0 if midrise else 92.0
         while x < 92.0:
             width = float(rng.choice((14.0, 16.0, 20.0)))
@@ -356,7 +394,33 @@ class Skyline:
             self.add_block(rng, x, z, float(rng.choice((14.0, 20.0, 28.0))), float(rng.choice((14.0, 22.0))), int(rng.choice((2, 3, 4, 5, 6, 8, 10))),
                            yaw=float(rng.choice((0.0, 0.0, 0.35, -0.3, 0.7))), toward=(0.0, 20.0))
             placed += 1
-        self.nodes += tanks.shapes() + shopfronts.shapes()
+        self.nodes += shopfronts.shapes()
+        return shopfronts
+
+    def _freeze_district(self, shopfronts: build.Kit, glows: list[Any]) -> diskcache.Entry:
+        """The kits' geometry and the shopfronts' pieces, as an entry: arrays named ``k<n>.<role>`` and ``shop<n>``, and what the names mean."""
+        arrays: dict[str, np.ndarray] = {}
+        kits = []
+        for number, ((wall, cell, level), kit) in enumerate(self._kits.items()):
+            roles = kit.geometries()
+            for role, geometry in roles.items():
+                arrays.update(surfaces.geometry_arrays('k%d.%s' % (number, role), geometry))
+            kits.append((wall, tuple(int(each) for each in cell), level, sorted(roles)))
+        pieces = []
+        for number, (material, parts) in enumerate(shopfronts._parts):
+            if parts:
+                arrays.update(surfaces.geometry_arrays('shop%d' % number, surfaces.merge(parts)))
+                pieces.append((number, next(index for index, glow in enumerate(glows) if glow is material)))
+        return diskcache.Entry(arrays, {'kits': kits, 'shopfronts': pieces})
+
+    def _thaw_district(self, found: diskcache.Entry, glows: list[Any]) -> None:
+        """Put back what :meth:`_freeze_district` kept: the kits, and the shopfronts' shapes in the order they were made."""
+        kits = {}
+        for number, (wall, cell, level, roles) in enumerate(found.meta['kits']):
+            kits[(wall, tuple(cell), level)] = _StoredKit({role: surfaces.geometry_from(found.arrays, 'k%d.%s' % (number, role)) for role in roles})
+        shapes = [build.static_shape(surfaces.geometry_from(found.arrays, 'shop%d' % number), glows[glow]) for number, glow in found.meta['shopfronts']]
+        self._kits.update(kits)
+        self.nodes += shapes
 
     def _materials(self) -> dict[str, Any]:
         """The material of each role of a facade kit, made once: the wall's is chosen by the kit's look."""

@@ -30,6 +30,10 @@ POSES = ('stand', 'walk', 'sit', 'wait', 'phone')
 CLIPS = {'stand': ('Idle_Loop', 0.35), 'walk': ('Walk_Loop', 0.15), 'sit': ('Sitting_Idle_Loop', 0.5), 'wait': ('Idle_Talking_Loop', 0.3),
          'phone': ('Idle_Loop', 0.6)}
 
+#: The clips of a figure's file that the showcase plays, here and in :mod:`~openglcontext_raytrace_demo.assets.cast`; the file holds
+#: more, and only these are built.
+CLIP_NAMES = frozenset(('Idle_Loop', 'Idle_Talking_Loop', 'Walk_Loop', 'Sitting_Idle_Loop', 'Sitting_Talking_Loop', 'Driving_Loop'))
+
 
 def _compose(a: tuple[float, ...], b: tuple[float, ...]) -> tuple[float, float, float, float]:
     """The axis-angle rotation of ``b`` then ``a``."""
@@ -129,12 +133,12 @@ _DOCUMENTS: dict[str, Any] = {}
 
 
 def _load(name: str, path: str) -> Any:
-    """A new :class:`~OpenGLContext.character.CharacterModel` of the figure ``name`` read from ``path``, over a document that every instance of the figure shares."""
+    """A new :class:`~OpenGLContext.character.CharacterModel` of the figure ``name`` read from ``path``, over a document that every instance of the figure shares.  Only the clips :data:`CLIP_NAMES` names are built."""
     from OpenGLContext.character import CharacterModel  # noqa: PLC0415 the character package pulls in the loaders
     from OpenGLContext.loaders.gltf import load_gltf, parse_gltf  # noqa: PLC0415 only a figure load needs them
     if name not in _DOCUMENTS:
         _DOCUMENTS[name] = parse_gltf(path)
-    return CharacterModel(load_gltf(document=_DOCUMENTS[name]))
+    return CharacterModel(load_gltf(document=_DOCUMENTS[name], clips=CLIP_NAMES))
 
 
 def _character(name: str, pose: str, seed: int) -> Optional[kit.Asset]:

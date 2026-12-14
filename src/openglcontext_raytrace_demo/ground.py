@@ -27,6 +27,17 @@ MANHOLES = ((-70.0, 5.8), (-1.0, 3.0), (52.0, 6.1), (20.0, 2.2))
 ARROWS = ((-44.0, 6.4), (62.0, 2.2))
 
 
+def _row_of(piece: Geometry, xs: np.ndarray, y: float, z: float) -> Geometry:
+    """``piece``, which is centred on the origin, copied to each of ``xs`` at height ``y`` and depth ``z`` as one geometry."""
+    count, vertices = len(xs), len(piece.positions)
+    offsets = np.zeros((count, 1, 3), np.float32)
+    offsets[:, 0, 0], offsets[:, 0, 1], offsets[:, 0, 2] = xs, y, z
+    positions = (piece.positions[None, :, :] + offsets).reshape(-1, 3)
+    indices = (piece.indices[None, :] + (np.arange(count, dtype=piece.indices.dtype) * vertices)[:, None]).reshape(-1)
+    return Geometry(positions.astype(piece.positions.dtype), np.tile(piece.normals, (count, 1)), np.tile(piece.texcoords, (count, 1)),
+                    np.tile(piece.tangents, (count, 1)), indices.astype(piece.indices.dtype))
+
+
 def drain_grate(x0: float, x1: float, z: float, width: float = 0.34) -> tuple[list[Geometry], list[Geometry], list[Geometry]]:
     """A trench drain along x from ``x0`` to ``x1`` centred on ``z``: the dark channel, the bars across it and the edge rails.
 
@@ -43,9 +54,8 @@ def drain_grate(x0: float, x1: float, z: float, width: float = 0.34) -> tuple[li
         floors.append(surfaces.moved(surfaces.block((b - a, 0.018, width)), ((a + b) / 2.0, y + 0.009, z)))
         pitch = 0.045
         count = int((b - a) / pitch)
-        for k in range(count):
-            bx = a + (k + 0.5) * pitch + 0.0
-            bars.append(surfaces.moved(surfaces.block((0.012, 0.016, width - 0.04)), (bx, y + 0.016, z)))
+        if count:
+            bars.append(_row_of(surfaces.block((0.012, 0.016, width - 0.04)), a + (np.arange(count) + 0.5) * pitch, y + 0.016, z))
         for side in (-1, 1):
             rails.append(surfaces.moved(surfaces.block((b - a, 0.03, 0.03)), ((a + b) / 2.0, y + 0.015, z + side * (width / 2.0))))
     return floors, bars, rails

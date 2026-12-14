@@ -340,10 +340,19 @@ except a template whose making registers a material of its own, which is made
 afresh each run. The key of an entry is its arguments and the source of the
 modules that make it, so changing a generator or an argument makes a new entry.
 
-Generators that draw text (the station's sign and tyre, the asset pictures) take
-the machine's fonts and are made each run. The cache is under the user's cache
-directory, about 0.7 GB for the three scenes; ``diskcache.disable()`` turns it
-off.
+The station's sign and tyre draw text, so ``recipes.lettered_recipe`` adds the
+font's file, size and date to their key. The skyline keeps the geometry of each
+district (its facade kits and shopfronts) as one entry, keyed by the district's
+seed, detail and the source of the modules that build it. The asset pictures
+drawn from the machine's fonts are made each run. The figures read only the
+clips the scene plays (``assets.people.CLIP_NAMES``) from their files.
+
+The Vulkan driver's compiled pipelines are written when the pipelines stop being
+made, when the device closes and when the process ends through the engine's exit
+hook, so a run that stops after a fixed number of frames keeps them too.
+
+The cache is under the user's cache directory, about 0.7 GB for the three
+scenes; ``diskcache.disable()`` turns it off.
 
 Cost
 ~~~~

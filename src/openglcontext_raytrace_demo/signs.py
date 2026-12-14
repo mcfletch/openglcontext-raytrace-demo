@@ -16,7 +16,7 @@ import numpy as np
 from OpenGLContext.scenegraph import basenodes, lettering, surfaces
 from OpenGLContext.scenegraph.surfaces import Geometry
 
-from openglcontext_raytrace_demo import build, layout, mast, textures
+from openglcontext_raytrace_demo import build, layout, mast, recipes, textures
 from openglcontext_raytrace_demo.materials import DRY
 
 __all__ = ['ARROW', 'FUELS', 'Signs']
@@ -113,7 +113,7 @@ class Signs:
         m = self.m
         cx, cy, cz = self.tyre_centre
         major, minor = 2.0, 0.62
-        tyre_maps = textures.tyre_rubber((int(2048 * self.detail ** 0.5) // 4 * 4, int(512 * self.detail ** 0.5) // 4 * 4))
+        tyre_maps = recipes.lettered_recipe(textures.tyre_rubber, (int(2048 * self.detail ** 0.5) // 4 * 4, int(512 * self.detail ** 0.5) // 4 * 4))
         tyre_material = self.m.add('giant_tyre', surfaces.pbr_material(tyre_maps, relief=3.0, roughness=1.0, metallic=0.0))
         tread = build.torus_tread(major, minor, around=144, section=30, blocks=26)
         self.kit.add(tyre_material, surfaces.moved(tread, (cx, cy, cz)))

@@ -13,7 +13,7 @@ import numpy as np
 from OpenGLContext.scenegraph import basenodes, lettering, surfaces
 from OpenGLContext.scenegraph.surfaces import Geometry
 
-from openglcontext_raytrace_demo import build, layout
+from openglcontext_raytrace_demo import build, layout, recipes
 from openglcontext_raytrace_demo.materials import DRY
 
 __all__ = ['Station', 'canopy_height', 'dish']
@@ -327,5 +327,5 @@ class Station:
     def _painted_sign(self) -> Any:
         from openglcontext_raytrace_demo import textures  # noqa: PLC0415 only this function needs it
 
-        maps = textures.painted_sign(['TALLOW TYRES', 'WHEELS  -  BRAKES  -  BATTERIES'], (int(1536 * self.detail ** 0.5) // 4 * 4, int(384 * self.detail ** 0.5) // 4 * 4))
+        maps = recipes.lettered_recipe(textures.painted_sign, ['TALLOW TYRES', 'WHEELS  -  BRAKES  -  BATTERIES'], (int(1536 * self.detail ** 0.5) // 4 * 4, int(384 * self.detail ** 0.5) // 4 * 4))
         return self.m.add('tallow_sign', surfaces.pbr_material(maps, relief=1.0, roughness=1.0, metallic=0.0))
