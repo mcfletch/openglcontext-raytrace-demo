@@ -13,7 +13,7 @@ import numpy as np
 from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.surfaces import Geometry
 
-from openglcontext_raytrace_demo import build, layout, textures
+from openglcontext_raytrace_demo import build, layout, recipes, textures
 
 __all__ = ['Ground', 'drain_grate']
 
@@ -58,45 +58,53 @@ class Ground:
         self.materials = materials
         self.detail = detail
         self.nodes: list[Any] = []
+        self._variants: list[Any] | None = None
         self._build()
 
     # -- materials -------------------------------------------------------------
-    def _apron_variants(self) -> list[Any]:
-        found = []
-        for seed in (1, 2, 3):
-            maps = textures.concrete_apron(PATCH, 192.0 * self.detail, seed, wear=1.0 + 0.2 * seed % 3, stains=5 + seed, cracks=4 + seed,
-                                           patches=1 if seed != 2 else 2, tyre_marks=2 + seed,
-                                           colour=((0.34, 0.335, 0.32), (0.30, 0.31, 0.33), (0.37, 0.35, 0.31))[seed - 1])
-            found.append(surfaces.pbr_material(maps, relief=2.5, roughness=1.0, metallic=0.0))
-        return found
+    def _variant_recipes(self) -> list[Any]:
+        return [recipes.recipe(textures.concrete_apron, PATCH, 192.0 * self.detail, seed, wear=1.0 + 0.2 * seed % 3, stains=5 + seed, cracks=4 + seed,
+                               patches=1 if seed != 2 else 2, tyre_marks=2 + seed,
+                               colour=((0.34, 0.335, 0.32), (0.30, 0.31, 0.33), (0.37, 0.35, 0.31))[seed - 1]) for seed in (1, 2, 3)]
 
-    def _road_patch(self, index: int, x0: float) -> Any:
+    def _apron_variants(self) -> list[Any]:
+        """The three slab materials the plain patches share."""
+        if self._variants is None:
+            self._variants = [surfaces.pbr_material(each, relief=2.5, roughness=1.0, metallic=0.0) for each in self._variant_recipes()]
+        return self._variants
+
+    def _patch_recipe(self, i: int, j: int, found: textures.Features) -> Any:
+        return recipes.recipe(textures.concrete_apron, PATCH, 192.0 * self.detail, 40 + 7 * i + j, wear=0.8, stains=3, cracks=3, patches=1, tyre_marks=1, features=found)
+
+    def _road_recipe(self, index: int, x0: float) -> Any:
         crosswalks = [c for c in CROSSWALKS if x0 <= c < x0 + ROAD_PATCH - 3.2]
         manholes = [m for m in MANHOLES if x0 <= m[0] < x0 + ROAD_PATCH]
         arrows = [a for a in ARROWS if x0 <= a[0] < x0 + ROAD_PATCH - 1.5]
-        maps = textures.asphalt_road(ROAD_PATCH, layout.KERB_FAR - layout.KERB_NEAR - 0.7, 48.0 * self.detail, 11 + index, x0=x0,
-                                     crosswalks=crosswalks, manholes=manholes, arrows=arrows)
-        return surfaces.pbr_material(maps, relief=1.6, roughness=1.0, metallic=0.0)
+        return recipes.recipe(textures.asphalt_road, ROAD_PATCH, layout.KERB_FAR - layout.KERB_NEAR - 0.7, 48.0 * self.detail, 11 + index, x0=x0,
+                              crosswalks=crosswalks, manholes=manholes, arrows=arrows)
 
     # -- pieces ----------------------------------------------------------------
     def _apron(self) -> None:
         x_a, x_b, z_a, z_b = layout.APRON
         columns = int(round((x_b - x_a) / PATCH[0]))
         rows = int(round((z_b - z_a) / PATCH[1]))
-        variants = self._apron_variants()
         width = (x_b - x_a) / columns
         depth = (z_b - z_a) / rows
+        cells = []
         for i in range(columns):
             for j in range(rows):
                 bounds = (x_a + i * width, x_a + (i + 1) * width, z_a + j * depth, z_a + (j + 1) * depth)
                 found = self._features(bounds)
-                if found is None:
-                    material, mirror = variants[(i * 2 + j * 3) % 3], bool((i + j) % 2)
-                else:
-                    maps = textures.concrete_apron(PATCH, 192.0 * self.detail, 40 + 7 * i + j, wear=0.8, stains=3, cracks=3, patches=1, tyre_marks=1, features=found)
-                    material, mirror = surfaces.pbr_material(maps, relief=2.5, roughness=1.0, metallic=0.0), False
-                patch = build.grid_surface(*bounds, layout.ground_height, step=1.0, repeat=(width, depth), mirror_u=mirror)
-                self.nodes.append(build.static_shape(patch, material))
+                cells.append((i, j, bounds, None if found is None else self._patch_recipe(i, j, found)))
+        surfaces.prefetch(self._variant_recipes() + [each for *_, each in cells if each is not None], relief=2.5)
+        variants = self._apron_variants()
+        for i, j, bounds, recipe in cells:
+            if recipe is None:
+                material, mirror = variants[(i * 2 + j * 3) % 3], bool((i + j) % 2)
+            else:
+                material, mirror = surfaces.pbr_material(recipe, relief=2.5, roughness=1.0, metallic=0.0), False
+            patch = build.grid_surface(*bounds, layout.ground_height, step=1.0, repeat=(width, depth), mirror_u=mirror)
+            self.nodes.append(build.static_shape(patch, material))
 
     @staticmethod
     def _features(bounds: tuple[float, float, float, float]) -> textures.Features | None:
@@ -159,10 +167,12 @@ class Ground:
         z0, z1 = layout.KERB_NEAR + 0.35, layout.KERB_FAR - 0.35
         steps = 12
         profile = [(d, layout.road_height(z0 + d)) for d in np.linspace(0.0, z1 - z0, steps + 1)]
-        for index in range(count):
+        patches = [self._road_recipe(index, x_a + index * ROAD_PATCH) for index in range(count)]
+        surfaces.prefetch(patches, relief=1.6)
+        for index, patch in enumerate(patches):
             x0 = x_a + index * ROAD_PATCH
             strip = build.profile_strip(profile, x0, x0 + ROAD_PATCH, z0, repeat=(ROAD_PATCH, z1 - z0))
-            self.nodes.append(build.static_shape(strip, self._road_patch(index, x0)))
+            self.nodes.append(build.static_shape(strip, surfaces.pbr_material(patch, relief=1.6, roughness=1.0, metallic=0.0)))
 
     def _plane(self) -> None:
         plane = build.grid_surface(-420.0, 420.0, -420.0, 420.0, lambda x, z: -0.32, step=210.0, repeat=(16.0, 16.0))

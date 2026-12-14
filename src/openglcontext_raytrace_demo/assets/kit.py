@@ -13,22 +13,26 @@ appearances, so the renderer sees one geometry and one appearance for every copy
 """
 from __future__ import annotations
 
+import logging
 import math
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any, NamedTuple, Optional
 
 import numpy as np
+from OpenGLContext import diskcache
 from OpenGLContext.scenegraph import basenodes, natural
 from OpenGLContext.scenegraph.pbrmesh import PBRMesh
 from OpenGLContext.scenegraph.surfaces import Geometry, merge
 
 __all__ = [
-    'Asset', 'Builder', 'Geometry', 'Grid', 'bar', 'beam', 'bezier', 'catenary', 'cylinder', 'LightSpec', 'Template', 'box', 'card_strip', 'cached', 'combine', 'extruded',
+    'Asset', 'Builder', 'Frozen', 'Geometry', 'Grid', 'bar', 'beam', 'bezier', 'catenary', 'cylinder', 'LightSpec', 'Template', 'box', 'card_strip', 'cached', 'combine', 'extruded',
     'from_mesh', 'identity', 'loft', 'merge', 'mirror_x', 'planar', 'quad', 'revolve', 'rotation_matrix', 'sheet', 'sphere',
     'tangents_from_uv', 'transformed', 'trs', 'tube', 'turned', 'bounds_of', 'ring_xy', 'ring_xz',
 ]
 
+
+log = logging.getLogger(__name__)
 
 #: A point and a run of points: a sequence of numbers or an array.
 Point = Sequence[float] | np.ndarray
@@ -772,6 +776,16 @@ class _Part:
     lights: list[LightSpec]
 
 
+class Frozen(NamedTuple):
+    """A finished template as arrays and plain data, which is what is kept on disk: :meth:`Builder.freeze` makes one and :meth:`Template.thaw` reads it."""
+
+    #: Each mesh's merged geometry, as ``'<mesh>.<field>'`` for the fields of :class:`~OpenGLContext.scenegraph.surfaces.Geometry`, and the template's ``'bounds'``.
+    arrays: dict[str, np.ndarray]
+    #: The parts in order (name, transform, the index of the parent part, the materials and arrays of its meshes, its lights), the triangle count,
+    #: the material names and the wheels' names.
+    structure: dict[str, Any]
+
+
 class Template:
     """The meshes of one kind of asset, made once; :meth:`instance` makes the nodes."""
 
@@ -782,6 +796,21 @@ class Template:
         self.triangles = triangles
         self.materials = materials
         self.wheel_names = tuple(wheel_names)
+
+    @classmethod
+    def thaw(cls, frozen: Frozen) -> Template:
+        """The template a :class:`Frozen` describes: a part for each of its parts and a static mesh for each of its meshes."""
+        structure, arrays = frozen.structure, frozen.arrays
+        parts: list[_Part] = []
+        for item in structure['parts']:
+            meshes = [(material, _mesh(Geometry(*(arrays['%d.%s' % (number, name)] for name in Geometry._fields)), material)) for material, number in item['meshes']]
+            part = _Part(item['name'], tuple(item['translation']), tuple(item['rotation']), meshes, [],
+                         [LightSpec(kind, dict(fields), name) for kind, fields, name in item['lights']])
+            if item['parent'] >= 0:
+                parts[item['parent']].children.append(part)
+            parts.append(part)
+        low, high = arrays['bounds']
+        return cls(parts[0], (low, high), structure['triangles'], frozenset(structure['materials']), structure['wheel_names'])
 
     def instance(self, translation: Point = (0.0, 0.0, 0.0),
                  rotation: Point = (0.0, 1.0, 0.0, 0.0), light_scale: float = 1.0,
@@ -851,32 +880,45 @@ class Builder:
         self._lights.append(LightSpec(kind, fields, name))
         return self
 
-    def template(self) -> Template:
-        """The finished template: one static mesh for each material of each part."""
+    def freeze(self) -> Frozen:
+        """What :meth:`template` makes a template of: the merged geometry of each material of each part, and the structure around it."""
+        arrays: dict[str, np.ndarray] = {}
+        parts: list[dict[str, Any]] = []
         lows: list[np.ndarray] = []
         highs: list[np.ndarray] = []
         names: set[str] = set()
-        count = [0]
+        count = 0
+        meshes_made = 0
 
-        def finish(builder: Builder, matrix: np.ndarray) -> _Part:
+        def visit(builder: Builder, matrix: np.ndarray, parent: int) -> None:
+            nonlocal count, meshes_made
             meshes = []
             for material, pieces in builder._geometry.items():
                 geometry = merge(pieces)
-                mesh = _mesh(geometry, material)
-                meshes.append((material, mesh))
+                for name in Geometry._fields:
+                    arrays['%d.%s' % (meshes_made, name)] = getattr(geometry, name)
+                meshes.append((material, meshes_made))
+                meshes_made += 1
                 names.add(material)
-                count[0] += len(geometry.indices) // 3
+                count += len(geometry.indices) // 3
                 corners = geometry.positions.astype('d') @ matrix[:3, :3].T + matrix[:3, 3]
                 lows.append(corners.min(axis=0))
                 highs.append(corners.max(axis=0))
-            children = [finish(c, matrix @ trs(c.translation, c.rotation)) for c in builder._children]
-            return _Part(builder.name, (builder.translation[0], builder.translation[1], builder.translation[2]),
-                         (builder.rotation[0], builder.rotation[1], builder.rotation[2], builder.rotation[3]), meshes, children, list(builder._lights))
+            parts.append({'name': builder.name, 'translation': tuple(builder.translation), 'rotation': tuple(builder.rotation), 'parent': parent, 'meshes': meshes,
+                          'lights': [(spec.kind, dict(spec.fields), spec.name) for spec in builder._lights]})
+            here = len(parts) - 1
+            for child in builder._children:
+                visit(child, matrix @ trs(child.translation, child.rotation), here)
 
-        root = finish(self, np.eye(4))
+        visit(self, np.eye(4), -1)
         low = np.min(lows, axis=0) if lows else np.zeros(3)
         high = np.max(highs, axis=0) if highs else np.zeros(3)
-        return Template(root, (low, high), count[0], frozenset(names), self.wheel_names)
+        arrays['bounds'] = np.array([low, high])
+        return Frozen(arrays, {'parts': parts, 'triangles': count, 'materials': sorted(names), 'wheel_names': list(self.wheel_names)})
+
+    def template(self) -> Template:
+        """The finished template: one static mesh for each material of each part."""
+        return Template.thaw(self.freeze())
 
 
 def _mesh(geometry: Geometry, material: str) -> PBRMesh:
@@ -891,10 +933,41 @@ def _mesh(geometry: Geometry, material: str) -> PBRMesh:
 
 _TEMPLATES: dict[Any, Template] = {}
 
+#: What a template's geometry is made of; editing any of it makes the templates stored on disk unreachable.
+SOURCES = ('openglcontext_raytrace_demo.assets', 'openglcontext_raytrace_demo.gardenmap', 'OpenGLContext.scenegraph.surfaces', 'OpenGLContext.scenegraph.natural',
+           'opengl_extrusions')
+
 
 def cached(key: Any, make: Callable[[], Builder]) -> Template:
-    """The template under ``key``, made by ``make()`` the first time and kept, so every instance of a kind shares its meshes."""
+    """The template under ``key``, made by ``make()`` the first time and kept, so every instance of a kind shares its meshes.
+
+    The first time in a run it is read from the user's cache directory where an earlier run stored it under this ``key`` and the
+    source of :data:`SOURCES`; otherwise ``make()`` runs and its :meth:`Builder.freeze` is stored.  A ``key`` of numbers, strings and
+    tuples of them names the template there; another kind of key keeps the template in this run only.
+    """
     template = _TEMPLATES.get(key)
     if template is None:
-        template = _TEMPLATES[key] = make().template()
+        template = _TEMPLATES[key] = _stored(key, make)
     return template
+
+
+def _stored(key: Any, make: Callable[[], Builder]) -> Template:
+    from openglcontext_raytrace_demo.assets import materials  # noqa: PLC0415 materials import this module
+
+    cache = diskcache.default('showcase-templates')
+    try:
+        found = cache.key('template', key, diskcache.fingerprint(*SOURCES))
+    except TypeError:
+        return make().template()
+    entry = cache.load(found)
+    if entry is not None:
+        try:
+            return Template.thaw(Frozen(dict(entry.arrays), entry.meta))
+        except (KeyError, IndexError, TypeError, ValueError) as error:
+            log.warning('the stored template for %r is unusable (%s); it is made again', key, error)
+    registered = set(materials.names())
+    frozen = make().freeze()
+    # A material that making the template registers is not there when a later run reads the template before making anything.
+    if not (set(materials.names()) - registered) & set(frozen.structure['materials']):
+        cache.store(found, diskcache.Entry(frozen.arrays, frozen.structure))
+    return Template.thaw(frozen)

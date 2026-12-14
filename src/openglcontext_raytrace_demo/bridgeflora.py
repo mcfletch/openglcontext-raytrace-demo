@@ -21,7 +21,7 @@ from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
 from OpenGLContext.scenegraph.surfaces import Geometry, Maps
 from PIL import Image, ImageDraw, ImageFilter
 
-from openglcontext_raytrace_demo import build
+from openglcontext_raytrace_demo import build, recipes
 from openglcontext_raytrace_demo.assets import kit
 
 __all__ = ['Flora', 'LEAF_TINTS', 'LawnField', 'Species', 'SPECIES', 'blades', 'cards', 'hedge_maps', 'lawn_detail_maps', 'leaf_material', 'lawn_maps', 'sprig_image']
@@ -490,7 +490,7 @@ class Flora:
         """The opaque material of a clipped hedge's surface."""
         key = ('hedge', colour, variant)
         if key not in self._leaf:
-            self._leaf[key] = surfaces.pbr_material(hedge_maps(int(512 * max(0.5, self.detail)), 3 + variant, colour), relief=5.0, roughness=1.0, metallic=0.0)
+            self._leaf[key] = surfaces.pbr_material(recipes.recipe(hedge_maps, int(512 * max(0.5, self.detail)), 3 + variant, colour), relief=5.0, roughness=1.0, metallic=0.0)
         return self._leaf[key]
 
     # -- gathering --

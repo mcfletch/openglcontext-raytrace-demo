@@ -9,7 +9,7 @@ from OpenGLContext.scenegraph import surfaces
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
 from OpenGLContext.scenegraph.surfaces import Maps
 
-from openglcontext_raytrace_demo import textures
+from openglcontext_raytrace_demo import recipes, textures
 
 __all__ = ['LIGHT_THRESHOLD', 'Materials', 'corrugated', 'emissive', 'paint']
 
@@ -57,20 +57,20 @@ class Materials:
     def __init__(self) -> None:
         self._made: dict[str, Any] = {}
         self._makers: dict[str, Callable[[], Any]] = {
-            'kerb': lambda: surfaces.pbr_material(textures.concrete_plain(512, 4, (0.38, 0.375, 0.36)), roughness=1.0, metallic=0.0),
-            'kerb_paint': lambda: surfaces.pbr_material(textures.kerb_painted(), roughness=1.0, metallic=0.0),
+            'kerb': lambda: surfaces.pbr_material(recipes.recipe(textures.concrete_plain, 512, 4, (0.38, 0.375, 0.36)), roughness=1.0, metallic=0.0),
+            'kerb_paint': lambda: surfaces.pbr_material(recipes.recipe(textures.kerb_painted), roughness=1.0, metallic=0.0),
             'ceramic': lambda: paint((0.55, 0.55, 0.5), 0.3),
-            'footing': lambda: surfaces.pbr_material(textures.concrete_plain(512, 6, (0.3, 0.3, 0.29)), roughness=1.0, metallic=0.0),
+            'footing': lambda: surfaces.pbr_material(recipes.recipe(textures.concrete_plain, 512, 6, (0.3, 0.3, 0.29)), roughness=1.0, metallic=0.0),
             'void': lambda: paint((0.012, 0.012, 0.014), 0.9),
-            'ground': lambda: surfaces.pbr_material(textures.asphalt_road(16.0, 16.0, 32.0, 90, lanes=1), roughness=1.0, metallic=0.0, **DRY),
-            'steel_grey': lambda: surfaces.pbr_material(surfaces.brushed_metal(256, (0.42, 0.44, 0.47), 0.45), roughness=1.0, metallic=1.0),
+            'ground': lambda: surfaces.pbr_material(recipes.recipe(textures.asphalt_road, 16.0, 16.0, 32.0, 90, lanes=1), roughness=1.0, metallic=0.0, **DRY),
+            'steel_grey': lambda: surfaces.pbr_material(recipes.recipe(surfaces.brushed_metal, 256, (0.42, 0.44, 0.47), 0.45), roughness=1.0, metallic=1.0),
             'steel_dark': lambda: paint((0.045, 0.047, 0.052), 0.45, 0.85),
-            'galvanised': lambda: surfaces.pbr_material(surfaces.brushed_metal(256, (0.55, 0.57, 0.58), 0.55), roughness=1.0, metallic=1.0),
+            'galvanised': lambda: surfaces.pbr_material(recipes.recipe(surfaces.brushed_metal, 256, (0.55, 0.57, 0.58), 0.55), roughness=1.0, metallic=1.0),
             'alu': lambda: PhysicalMaterial(baseColor=(0.82, 0.83, 0.85), metallic=1.0, roughness=0.32),
             'chrome': lambda: PhysicalMaterial(baseColor=(0.95, 0.95, 0.96), metallic=1.0, roughness=0.08),
             'rubber': lambda: paint((0.022, 0.022, 0.024), 0.82),
-            'canopy_white': lambda: surfaces.pbr_material(textures.grimy_wall((0.62, 0.62, 0.6), 512, 31), roughness=1.0, metallic=0.0),
-            'canopy_roof': lambda: surfaces.pbr_material(textures.grimy_wall((0.16, 0.165, 0.17), 512, 32), roughness=1.0, metallic=0.0),
+            'canopy_white': lambda: surfaces.pbr_material(recipes.recipe(textures.grimy_wall, (0.62, 0.62, 0.6), 512, 31), roughness=1.0, metallic=0.0),
+            'canopy_roof': lambda: surfaces.pbr_material(recipes.recipe(textures.grimy_wall, (0.16, 0.165, 0.17), 512, 32), roughness=1.0, metallic=0.0),
             'canopy_soffit': lambda: paint((0.42, 0.43, 0.46), 0.55, 0.0),
             'red_paint': lambda: paint((0.55, 0.035, 0.03), 0.4, 0.2, clearcoat=0.5, clearcoatRoughness=0.2),
             'paint_white': lambda: paint((0.55, 0.55, 0.5), 0.55),
@@ -86,20 +86,20 @@ class Materials:
             'leaf_green': lambda: paint((0.07, 0.14, 0.03), 0.7),
             'butt': lambda: paint((0.5, 0.4, 0.3), 0.9),
             'yellow_paint': lambda: paint((0.8, 0.55, 0.04), 0.45),
-            'wall_cream': lambda: surfaces.pbr_material(textures.grimy_wall((0.62, 0.55, 0.42), 512, 21), roughness=1.0, metallic=0.0),
-            'wall_teal': lambda: surfaces.pbr_material(textures.grimy_wall((0.12, 0.32, 0.32), 512, 22, courses=14), roughness=1.0, metallic=0.0),
-            'wall_dark': lambda: surfaces.pbr_material(textures.grimy_wall((0.17, 0.16, 0.17), 512, 23), roughness=1.0, metallic=0.0),
-            'brick': lambda: surfaces.pbr_material(surfaces.brick(256, courses=8, bricks=4, colour=(0.33, 0.11, 0.06)), roughness=1.0, metallic=0.0),
-            'brick_dark': lambda: surfaces.pbr_material(surfaces.brick(256, courses=8, bricks=4, colour=(0.2, 0.085, 0.06)), roughness=1.0, metallic=0.0),
-            'concrete_wall': lambda: surfaces.pbr_material(textures.concrete_plain(512, 7, (0.3, 0.295, 0.285)), roughness=1.0, metallic=0.0),
-            'render_warm': lambda: surfaces.pbr_material(textures.grimy_wall((0.4, 0.36, 0.3), 512, 24), roughness=1.0, metallic=0.0),
+            'wall_cream': lambda: surfaces.pbr_material(recipes.recipe(textures.grimy_wall, (0.62, 0.55, 0.42), 512, 21), roughness=1.0, metallic=0.0),
+            'wall_teal': lambda: surfaces.pbr_material(recipes.recipe(textures.grimy_wall, (0.12, 0.32, 0.32), 512, 22, courses=14), roughness=1.0, metallic=0.0),
+            'wall_dark': lambda: surfaces.pbr_material(recipes.recipe(textures.grimy_wall, (0.17, 0.16, 0.17), 512, 23), roughness=1.0, metallic=0.0),
+            'brick': lambda: surfaces.pbr_material(recipes.recipe(surfaces.brick, 256, courses=8, bricks=4, colour=(0.33, 0.11, 0.06)), roughness=1.0, metallic=0.0),
+            'brick_dark': lambda: surfaces.pbr_material(recipes.recipe(surfaces.brick, 256, courses=8, bricks=4, colour=(0.2, 0.085, 0.06)), roughness=1.0, metallic=0.0),
+            'concrete_wall': lambda: surfaces.pbr_material(recipes.recipe(textures.concrete_plain, 512, 7, (0.3, 0.295, 0.285)), roughness=1.0, metallic=0.0),
+            'render_warm': lambda: surfaces.pbr_material(recipes.recipe(textures.grimy_wall, (0.4, 0.36, 0.3), 512, 24), roughness=1.0, metallic=0.0),
             'spandrel_glass': lambda: PhysicalMaterial(baseColor=(0.035, 0.045, 0.055), metallic=0.3, roughness=0.14, **DRY),
             'facade_glass': lambda: PhysicalMaterial(baseColor=(0.03, 0.04, 0.055), metallic=0.0, roughness=0.04, **DRY),
-            'roof': lambda: surfaces.pbr_material(surfaces.sandstone(256, colour=(0.2, 0.19, 0.18)), roughness=1.0, metallic=0.0),
-            'rolldoor': lambda: surfaces.pbr_material(corrugated(256, 12, (0.32, 0.33, 0.34)), roughness=1.0, metallic=1.0),
-            'corrugated': lambda: surfaces.pbr_material(corrugated(256, 20, (0.55, 0.57, 0.58), vertical=False), roughness=1.0, metallic=1.0),
+            'roof': lambda: surfaces.pbr_material(recipes.recipe(surfaces.sandstone, 256, colour=(0.2, 0.19, 0.18)), roughness=1.0, metallic=0.0),
+            'rolldoor': lambda: surfaces.pbr_material(recipes.recipe(corrugated, 256, 12, (0.32, 0.33, 0.34)), roughness=1.0, metallic=1.0),
+            'corrugated': lambda: surfaces.pbr_material(recipes.recipe(corrugated, 256, 20, (0.55, 0.57, 0.58), vertical=False), roughness=1.0, metallic=1.0),
             'glass_dark': lambda: PhysicalMaterial(baseColor=(0.02, 0.028, 0.035), metallic=0.0, roughness=0.04),
-            'wood': lambda: surfaces.pbr_material(surfaces.wood(256, colour=(0.36, 0.2, 0.09)), roughness=1.0, metallic=0.0),
+            'wood': lambda: surfaces.pbr_material(recipes.recipe(surfaces.wood, 256, colour=(0.36, 0.2, 0.09)), roughness=1.0, metallic=0.0),
             'neon_red': lambda: emissive((1.0, 0.035, 0.025), 12.0),
             'neon_amber': lambda: emissive((1.0, 0.32, 0.04), 10.0),
             'neon_cyan': lambda: emissive((0.05, 0.75, 1.0), 8.0),

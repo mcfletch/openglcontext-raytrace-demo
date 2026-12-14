@@ -29,6 +29,7 @@ from openglcontext_raytrace_demo import (
     build,
     daytown,
     flatten,
+    recipes,
     textures,
     viaduct,
 )
@@ -207,39 +208,39 @@ class Bridge:
     def _materials(self) -> None:
         m, add, px = self.m, self.m.add, self._px
         concrete = lambda maps, **f: surfaces.pbr_material(maps, relief=2.0, roughness=1.0, metallic=0.0, **f)  # noqa: E731 one call shape for them all
-        add('soffit', concrete(bridgemap.weathered_concrete((7.2, 7.2), px(40.0), 1, streaks='u', dirt=0.55, efflorescence=0.7)))
-        add('soffit_b', concrete(bridgemap.weathered_concrete((7.2, 7.2), px(40.0), 2, streaks='u', dirt=0.4, colour=(0.5, 0.48, 0.45), efflorescence=0.4)))
-        add('deck_side', concrete(bridgemap.weathered_concrete((7.2, 7.2), px(32.0), 3, streaks='v', dirt=0.7, foot=0.0)))
-        add('pier', concrete(bridgemap.weathered_concrete((4.8, 4.8), px(40.0), 4, streaks='v', dirt=0.4, foot=0.3, moss=0.12)))
-        add('cap', concrete(bridgemap.weathered_concrete((4.8, 4.8), px(40.0), 5, streaks='v', dirt=0.6, efflorescence=0.8)))
-        add('highway', surfaces.pbr_material(bridgemap.highway_asphalt(HIGHWAY_WIDTH, 24.0, px(30.0)), relief=1.5, roughness=1.0, metallic=0.0))
-        add('paving', concrete(bridgemap.paving((4.0, 4.0), px(56.0), 41, colour=(0.47, 0.44, 0.39))))
-        add('paving_b', concrete(bridgemap.paving((4.0, 4.0), px(56.0), 42, colour=(0.45, 0.43, 0.39))))
-        add('lawn', concrete(bridgemap.grass_lawn((8.0, 8.0), px(40.0), 51)))
-        add('ashlar', concrete(bridgemap.ashlar((5.4, 5.4), px(48.0), 61)))
-        add('ashlar_wet', concrete(bridgemap.ashlar((5.4, 5.4), px(40.0), 62, colour=(0.34, 0.38, 0.29))))
-        add('bed', concrete(bridgemap.canal_bed((8.0, 8.0), px(20.0), 71)))
-        add('wall_waterline', concrete(bridgemap.canal_wall((5.4, 1.0), px(64.0), 81, waterline=0.6)))
-        add('wall_deep', concrete(bridgemap.ashlar((5.4, 5.4), px(24.0), 82, colour=(0.12, 0.15, 0.08))))
+        add('soffit', concrete(recipes.recipe(bridgemap.weathered_concrete, (7.2, 7.2), px(40.0), 1, streaks='u', dirt=0.55, efflorescence=0.7)))
+        add('soffit_b', concrete(recipes.recipe(bridgemap.weathered_concrete, (7.2, 7.2), px(40.0), 2, streaks='u', dirt=0.4, colour=(0.5, 0.48, 0.45), efflorescence=0.4)))
+        add('deck_side', concrete(recipes.recipe(bridgemap.weathered_concrete, (7.2, 7.2), px(32.0), 3, streaks='v', dirt=0.7, foot=0.0)))
+        add('pier', concrete(recipes.recipe(bridgemap.weathered_concrete, (4.8, 4.8), px(40.0), 4, streaks='v', dirt=0.4, foot=0.3, moss=0.12)))
+        add('cap', concrete(recipes.recipe(bridgemap.weathered_concrete, (4.8, 4.8), px(40.0), 5, streaks='v', dirt=0.6, efflorescence=0.8)))
+        add('highway', surfaces.pbr_material(recipes.recipe(bridgemap.highway_asphalt, HIGHWAY_WIDTH, 24.0, px(30.0)), relief=1.5, roughness=1.0, metallic=0.0))
+        add('paving', concrete(recipes.recipe(bridgemap.paving, (4.0, 4.0), px(56.0), 41, colour=(0.47, 0.44, 0.39))))
+        add('paving_b', concrete(recipes.recipe(bridgemap.paving, (4.0, 4.0), px(56.0), 42, colour=(0.45, 0.43, 0.39))))
+        add('lawn', concrete(recipes.recipe(bridgemap.grass_lawn, (8.0, 8.0), px(40.0), 51)))
+        add('ashlar', concrete(recipes.recipe(bridgemap.ashlar, (5.4, 5.4), px(48.0), 61)))
+        add('ashlar_wet', concrete(recipes.recipe(bridgemap.ashlar, (5.4, 5.4), px(40.0), 62, colour=(0.34, 0.38, 0.29))))
+        add('bed', concrete(recipes.recipe(bridgemap.canal_bed, (8.0, 8.0), px(20.0), 71)))
+        add('wall_waterline', concrete(recipes.recipe(bridgemap.canal_wall, (5.4, 1.0), px(64.0), 81, waterline=0.6)))
+        add('wall_deep', concrete(recipes.recipe(bridgemap.ashlar, (5.4, 5.4), px(24.0), 82, colour=(0.12, 0.15, 0.08))))
         add('roof_tar', paint((0.09, 0.09, 0.095), 0.9))
-        add('barrier', surfaces.pbr_material(textures.concrete_plain(512, 7, (0.56, 0.55, 0.52)), roughness=1.0, metallic=0.0))
+        add('barrier', surfaces.pbr_material(recipes.recipe(textures.concrete_plain, 512, 7, (0.56, 0.55, 0.52)), roughness=1.0, metallic=0.0))
         add('bearing', paint((0.02, 0.02, 0.022), 0.9))
         add('pipe', paint((0.32, 0.34, 0.33), 0.5, 0.4))
-        add('joint_steel', surfaces.pbr_material(surfaces.brushed_metal(256, (0.32, 0.24, 0.18), 0.5), roughness=1.0, metallic=1.0))
-        add('girder', concrete(bridgemap.weathered_concrete((4.8, 4.8), px(40.0), 8, streaks='v', dirt=0.5, efflorescence=0.5)))
+        add('joint_steel', surfaces.pbr_material(recipes.recipe(surfaces.brushed_metal, 256, (0.32, 0.24, 0.18), 0.5), roughness=1.0, metallic=1.0))
+        add('girder', concrete(recipes.recipe(bridgemap.weathered_concrete, (4.8, 4.8), px(40.0), 8, streaks='v', dirt=0.5, efflorescence=0.5)))
         add('cable', paint((0.012, 0.012, 0.014), 0.6))
         add('lamp_lens', paint((0.62, 0.63, 0.6), 0.25))
         add('boat_blue', paint((0.04, 0.12, 0.26), 0.4, 0.0, clearcoat=0.3))
         add('boat_red', paint((0.28, 0.04, 0.03), 0.4, 0.0, clearcoat=0.3))
-        add('wood_boat', surfaces.pbr_material(surfaces.wood(256, colour=(0.42, 0.27, 0.13)), roughness=1.0, metallic=0.0))
-        add('barge_hull', surfaces.pbr_material(textures.grimy_wall((0.035, 0.09, 0.07), 512, 41), roughness=1.0, metallic=0.0))
-        add('barge_cabin', surfaces.pbr_material(textures.grimy_wall((0.56, 0.52, 0.42), 512, 42), roughness=1.0, metallic=0.0))
+        add('wood_boat', surfaces.pbr_material(recipes.recipe(surfaces.wood, 256, colour=(0.42, 0.27, 0.13)), roughness=1.0, metallic=0.0))
+        add('barge_hull', surfaces.pbr_material(recipes.recipe(textures.grimy_wall, (0.035, 0.09, 0.07), 512, 41), roughness=1.0, metallic=0.0))
+        add('barge_cabin', surfaces.pbr_material(recipes.recipe(textures.grimy_wall, (0.56, 0.52, 0.42), 512, 42), roughness=1.0, metallic=0.0))
         add('barge_roof', paint((0.05, 0.12, 0.09), 0.5, 0.2))
         add('barge_glass', paint((0.012, 0.016, 0.02), 0.05))
         add('barge_trim', paint((0.55, 0.55, 0.5), 0.5))
-        add('planter', surfaces.pbr_material(textures.grimy_wall((0.3, 0.12, 0.07), 256, 43), roughness=1.0, metallic=0.0))
+        add('planter', surfaces.pbr_material(recipes.recipe(textures.grimy_wall, (0.3, 0.12, 0.07), 256, 43), roughness=1.0, metallic=0.0))
         add('foam', bridgedress.decal_material(bridgedecals.wake(4), 0.9))
-        add('rail_steel', surfaces.pbr_material(surfaces.brushed_metal(256, (0.62, 0.64, 0.66), 0.4), roughness=1.0, metallic=1.0))
+        add('rail_steel', surfaces.pbr_material(recipes.recipe(surfaces.brushed_metal, 256, (0.62, 0.64, 0.66), 0.4), roughness=1.0, metallic=1.0))
         add('lamp_post', paint((0.05, 0.06, 0.06), 0.4, 0.6))
         m['galvanised']
 
@@ -262,11 +263,15 @@ class Bridge:
         z0, z1 = plan.STREET[0] + 0.08, plan.STREET[1] - 0.08
         patch = 32.0
         count = int(round(2.0 * EXTENT / patch))
+        patches = []
         for index in range(count):
             x0 = -EXTENT + index * patch
             crosswalks = [c for c in (-44.0, 52.0) if x0 <= c < x0 + patch - 3.2]
             manholes = [mh for mh in ((-70.0, 3.2), (-3.0, 7.4), (30.0, 3.0)) if x0 <= mh[0] < x0 + patch]
-            maps = textures.asphalt_road(patch, z1 - z0, self._px(44.0), 11 + index, x0=x0, crosswalks=crosswalks, manholes=manholes, chips=0.09, tone=3.0)
+            patches.append(recipes.recipe(textures.asphalt_road, patch, z1 - z0, self._px(44.0), 11 + index, x0=x0, crosswalks=crosswalks, manholes=manholes, chips=0.09, tone=3.0))
+        surfaces.prefetch(patches, relief=1.6)
+        for index, maps in enumerate(patches):
+            x0 = -EXTENT + index * patch
             material = surfaces.pbr_material(maps, relief=1.6, roughness=1.0, metallic=0.0)
             geometry = build.profile_strip([(0.0, 0.0), (z1 - z0, 0.0)], x0, x0 + patch, z0, repeat=(patch, z1 - z0))
             nodes.append(build.static_shape(geometry, material))

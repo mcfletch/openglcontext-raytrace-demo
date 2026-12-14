@@ -22,7 +22,7 @@ from OpenGLContext.scenegraph.cells import CellLevels
 from OpenGLContext.scenegraph.facade import FacadeKit, Face, WindowStyle, replay
 from OpenGLContext.scenegraph.surfaces import Geometry
 
-from openglcontext_raytrace_demo import build, textures
+from openglcontext_raytrace_demo import build, recipes, textures
 from openglcontext_raytrace_demo.materials import DRY, emissive
 
 __all__ = ['BLOCK_LOOKS', 'LEVEL_DETAILS', 'WALL_MATERIALS', 'BlockLook', 'Tower', 'plan_towers', 'tower_geometry', 'Skyline']
@@ -163,7 +163,7 @@ class Skyline:
         scale = max(4, int(round(12 * math.sqrt(detail))))
         picture = textures.tower_windows(tower.columns, tower.floors, tower.seed, size=(tower.columns * scale, tower.floors * scale),
                                          lit=0.4 + 0.2 * (tower.tint / 2.0), palette=palettes[tower.tint])
-        maps = textures.facade(tower.columns, tower.floors, scale, tower.seed)
+        maps = recipes.recipe(textures.facade, tower.columns, tower.floors, scale, tower.seed)
         return surfaces.pbr_material(maps, relief=1.0, roughness=1.0, metallic=1.0, emissiveColor=(1.0, 1.0, 1.0), emissiveStrength=2.4,
                                      emissiveTexture=ImageDataTexture(image=Image.fromarray(picture, 'RGB')), **DRY)
 

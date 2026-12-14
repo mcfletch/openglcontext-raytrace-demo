@@ -325,6 +325,26 @@ stay a shape so that each is a light. ``flatten.flatten`` merges the opaque mesh
 64 metres and takes them out of the assets. The cars that drive keep their shapes in the store: a route sets the car's ``translation``,
 which writes the columns of the car's shapes and asks nothing of the others.
 
+Start-up
+~~~~~~~~
+
+Building a scene is NumPy and Python: every ground texture, facade, prop and
+car is generated, in all three scenes. ``recipes.recipe(function, *args)`` names a surface by the
+function that makes its maps, and ``surfaces.pbr_material`` takes it in place of
+the maps; the three textures it builds are kept by the engine's
+``OpenGLContext.diskcache`` and read back by the next run. ``Ground`` and the
+bridge's street ask for all of theirs together with ``surfaces.prefetch``, which
+generates the missing ones on a pool of threads. ``assets.kit.cached`` keeps each
+asset template (its shapes as arrays, its lights, its parts) the same way,
+except a template whose making registers a material of its own, which is made
+afresh each run. The key of an entry is its arguments and the source of the
+modules that make it, so changing a generator or an argument makes a new entry.
+
+Generators that draw text (the station's sign and tyre, the asset pictures) take
+the machine's fonts and are made each run. The cache is under the user's cache
+directory, about 0.7 GB for the three scenes; ``diskcache.disable()`` turns it
+off.
+
 Cost
 ~~~~
 

@@ -16,7 +16,7 @@ from OpenGLContext.scenegraph.imagedata import ImageDataTexture
 from OpenGLContext.scenegraph.physicalmaterial import PhysicalMaterial
 from OpenGLContext.scenegraph.surfaces import Geometry
 
-from openglcontext_raytrace_demo import bridgedecals, bridgefacade, bridgemap, bridgeplan, build
+from openglcontext_raytrace_demo import bridgedecals, bridgefacade, bridgemap, bridgeplan, build, recipes
 from openglcontext_raytrace_demo.assets import kit as assetkit
 
 __all__ = ['Block', 'DayTown', 'block_geometry', 'plan_row', 'plan_towers', 'wall']
@@ -237,12 +237,12 @@ class DayTown:
         pixels = lambda per_metre: max(16.0, per_metre * self.detail)  # noqa: E731 scales with the scene's detail
         if kind == 'wall':
             style = bridgefacade.STYLES[rest]
-            return surfaces.pbr_material(bridgefacade.wall_maps(style, 1 + variant, pixels(110.0 if style.wall == 'brick' else 56.0)), relief=2.5, roughness=1.0, metallic=0.0)
+            return surfaces.pbr_material(recipes.recipe(bridgefacade.wall_maps, style, 1 + variant, pixels(110.0 if style.wall == 'brick' else 56.0)), relief=2.5, roughness=1.0, metallic=0.0)
         if kind == 'frame':
             return PhysicalMaterial(baseColor=bridgefacade.STYLES[rest].frame, metallic=0.0, roughness=0.5)
         if kind == 'roof_tile':
             style = bridgefacade.STYLES[rest]
-            return surfaces.pbr_material(surfaces.brick(256, courses=16, bricks=8, colour=style.roof_colour, mortar=tuple(0.5 * c for c in style.roof_colour)), relief=3.0, roughness=1.0, metallic=0.0)
+            return surfaces.pbr_material(recipes.recipe(surfaces.brick, 256, courses=16, bricks=8, colour=style.roof_colour, mortar=tuple(0.5 * c for c in style.roof_colour)), relief=3.0, roughness=1.0, metallic=0.0)
         if kind == 'awning':
             material = PhysicalMaterial(baseTexture=ImageDataTexture(image=bridgefacade.awning_image(_AWNING_COLOURS[int(rest) % 4])), baseColor=(1.0, 1.0, 1.0), metallic=0.0, roughness=0.8)
             material.diffuseTransmission = 0.3
@@ -273,7 +273,7 @@ class DayTown:
                 draw.line((0, y, 64, y), fill=(24, 52, 38), width=2)
             return PhysicalMaterial(baseTexture=ImageDataTexture(image=picture), baseColor=(1.0, 1.0, 1.0), metallic=0.0, roughness=0.6)
         if name == 'plinth':
-            return surfaces.pbr_material(bridgemap.ashlar((5.4, 5.4), pixels(32.0), 77, colour=(0.3, 0.28, 0.25)), relief=2.0, roughness=1.0, metallic=0.0)
+            return surfaces.pbr_material(recipes.recipe(bridgemap.ashlar, (5.4, 5.4), pixels(32.0), 77, colour=(0.3, 0.28, 0.25)), relief=2.0, roughness=1.0, metallic=0.0)
         if name == 'roof_flat':
             return PhysicalMaterial(baseColor=(0.09, 0.09, 0.095), metallic=0.0, roughness=0.9)
         table = {'sill': 'kerb', 'metal_dark': 'steel_dark', 'metal_light': 'galvanised', 'plant': 'steel_grey', 'tank': 'corrugated', 'chimney': 'brick'}

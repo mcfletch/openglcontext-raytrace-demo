@@ -25,7 +25,7 @@ from OpenGLContext.scenegraph.fog import Fog
 from OpenGLContext.scenegraph.vegetation.wind import WindSway
 from OpenGLContext.scenegraph.weather import Weather
 
-from openglcontext_raytrace_demo import bridgemap, bridgeplan, build, daytown, flatten
+from openglcontext_raytrace_demo import bridgemap, bridgeplan, build, daytown, flatten, recipes
 from openglcontext_raytrace_demo.cast import Cast, routes_of
 from openglcontext_raytrace_demo.materials import Materials, paint
 
@@ -184,12 +184,12 @@ class Garden:
     def _materials(self) -> None:
         add, px = self.m.add, self._px
         pbr = lambda maps, **f: surfaces.pbr_material(maps, relief=2.0, roughness=1.0, metallic=0.0, **f)  # noqa: E731 one call shape for them all
-        add('lawn', pbr(bridgemap.grass_lawn((8.0, 8.0), px(48.0), 51)))
-        add('paving', pbr(bridgemap.paving((4.0, 4.0), px(56.0), 41, colour=(0.5, 0.45, 0.38))))
-        add('paving_b', pbr(bridgemap.paving((4.0, 4.0), px(56.0), 42, colour=(0.47, 0.43, 0.37))))
-        add('ashlar', pbr(bridgemap.ashlar((5.4, 5.4), px(48.0), 61, colour=(0.52, 0.5, 0.44))))
-        add('ashlar_wet', pbr(bridgemap.ashlar((5.4, 5.4), px(40.0), 62, colour=(0.3, 0.36, 0.26))))
-        add('bed', pbr(bridgemap.canal_bed((8.0, 8.0), px(20.0), 71)))
+        add('lawn', pbr(recipes.recipe(bridgemap.grass_lawn, (8.0, 8.0), px(48.0), 51)))
+        add('paving', pbr(recipes.recipe(bridgemap.paving, (4.0, 4.0), px(56.0), 41, colour=(0.5, 0.45, 0.38))))
+        add('paving_b', pbr(recipes.recipe(bridgemap.paving, (4.0, 4.0), px(56.0), 42, colour=(0.47, 0.43, 0.37))))
+        add('ashlar', pbr(recipes.recipe(bridgemap.ashlar, (5.4, 5.4), px(48.0), 61, colour=(0.52, 0.5, 0.44))))
+        add('ashlar_wet', pbr(recipes.recipe(bridgemap.ashlar, (5.4, 5.4), px(40.0), 62, colour=(0.3, 0.36, 0.26))))
+        add('bed', pbr(recipes.recipe(bridgemap.canal_bed, (8.0, 8.0), px(20.0), 71)))
         add('roof_tar', paint((0.09, 0.09, 0.095), 0.9))
         m = self.m
         m['galvanised']

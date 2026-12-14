@@ -46,6 +46,19 @@ oglc-garden --at garden_walk:5
 
 `--help` lists the keys and the options of each command.
 
+### Start-up and the cache
+
+A scene's textures, skies and parts are generated in Python. The first run of a
+scene makes them and keeps them in the user's cache directory
+(`~/.cache/OpenGLContext/generated/` on Linux, `%LOCALAPPDATA%` on Windows),
+about 0.7 GB for the three scenes together; later runs read them back and the
+station scene starts in a fraction of the first run's time. Entries are named by
+the arguments and by the source of the code that made them, so editing a
+generator makes new ones. Deleting the directory loses nothing that cannot be
+made again, and the engine's `OpenGLContext.diskcache.disable()` turns the cache
+off for a run. The Vulkan driver's compiled pipelines are kept in the same
+directory.
+
 ## Cars
 
 The cars are modelled glTF files where the `blender-vehicles/cars` content pack is installed on the machine, and the procedural
