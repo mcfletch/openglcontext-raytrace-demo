@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      # `--pre` throughout: most of the stack (PyOpenGL 4.0.0, PyVRML97,
+      # `--pre` throughout: most of the stack (PyVRML97,
       # simpleparse, TTFQuery) carries pre-release versions, which pip skips by
       # default.
       - name: Install the engine from its development branch
