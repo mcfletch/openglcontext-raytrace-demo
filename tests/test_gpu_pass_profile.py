@@ -89,7 +89,7 @@ def test_a_pass_is_named_by_its_first_target_its_attachments_and_whether_it_clea
     class Target:
         width, height = 64, 32
 
-        class format:  # noqa: N801 stands in for the enum
+        class format:
             value = 'rgba16float'
 
     text = tool.target_of((Target,), {'extra_colors': (1, 2), 'clear': None})
@@ -100,7 +100,7 @@ def test_a_compute_pass_is_named_by_the_first_texture_it_writes_and_how_many_mor
     class Target:
         width, height = 64, 32
 
-        class format:  # noqa: N801 stands in for the enum
+        class format:
             value = 'rgba16float'
 
     assert tool.written_of((Target, Target)) == ' 64x32 rgba16float +1 compute'
