@@ -85,6 +85,14 @@ class TestTheAsset:
         scene = models._scene('coupe50', '#ff0000', True)
         assert np.allclose(scene.materials['coupe.paint'].baseColor[:3], (1.0, 0.0, 0.0))
 
+    def test_the_meshes_of_a_car_are_static_so_the_renderer_keeps_them(self, cars_dir):
+        from OpenGLContext.scenegraph.walk import reachable
+
+        scene = gltfcars.CarModels(cars_dir)._scene('coupe50', '#ff0000', True)
+        meshes = [node.geometry for node in reachable(scene.group) if isinstance(getattr(node, 'geometry', None), PBRMesh)]
+        assert meshes
+        assert all(mesh.static for mesh in meshes)
+
     def test_two_paints_of_one_model_do_not_share_a_colour(self, cars_dir):
         models = gltfcars.CarModels(cars_dir)
         red = models._scene('coupe50', '#ff0000', True)

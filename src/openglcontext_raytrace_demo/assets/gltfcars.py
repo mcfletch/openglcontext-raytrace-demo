@@ -95,6 +95,8 @@ class CarModels:
             from OpenGLContext.loaders.gltf.loader import load_gltf  # noqa: PLC0415 only a scene that uses models loads a file
 
             scene = self._loaded[key] = load_gltf(str(self.paths[model]))
+            # a car's meshes are never edited, so the renderer keeps them in its static store instead of drawing each as a loose shape
+            scene.mark_static()
             self._finish(scene, prefix_of(model), paint, lights_on)
             log.info('car model %s loaded from %s', model, self.paths[model])
         return scene
