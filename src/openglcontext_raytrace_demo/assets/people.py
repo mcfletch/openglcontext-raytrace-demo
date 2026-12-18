@@ -1,6 +1,6 @@
 """People and animals: pedestrians in five poses, a dog, a cyclist and a rider.
 
-A pedestrian is one of the twelve figures of :mod:`~openglcontext_raytrace_demo.assets.figures` (skinned glTF made by ``opengl_people``),
+A pedestrian is one of the twelve figures of :mod:`~openglcontext_raytrace_demo.assets.figures` (skinned glTF made by ``openglcontext_people``),
 loaded as a :class:`~OpenGLContext.character.CharacterModel` and held in a frozen pose of one of its clips: ``Idle_Loop`` to stand,
 ``Walk_Loop`` mid-stride to walk, ``Sitting_Idle_Loop`` to sit, ``Idle_Talking_Loop`` to wait and ``Idle_Loop`` with the right hand brought
 up to the ear for a phone call.  The model stays on the asset as ``asset.model`` and what the figure is doing as ``asset.activity``; a scene gives its people to a

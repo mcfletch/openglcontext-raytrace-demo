@@ -82,7 +82,7 @@ The police car and the car with underglow are procedural in both cases.
 
 ## People
 
-The pedestrians are skinned glTF figures that `opengl_people` generates: `python -m openglcontext_raytrace_demo.assets.figures`
+The pedestrians are skinned glTF figures that `openglcontext_people` generates: `python -m openglcontext_raytrace_demo.assets.figures`
 writes the twelve files and a manifest into `<user data directory>/OpenGLContext/showcase/figures`. Where the files are absent the
 scenes place mannequins in the same poses.
 
@@ -109,7 +109,7 @@ The code, the camera paths, the generated textures and the documentation of this
 | Data | Terms |
 |---|---|
 | The `blender-vehicles/cars` pack (the `.glb` models) | CC0 1.0, by the blender-vehicles project. The scripts that build the models are GPL-3.0-or-later and are not part of the pack. |
-| `opengl_people` figures | MakeHuman base mesh, targets and system assets CC0 1.0; garments CC0 1.0, or CC-BY 4.0 with the credit in each exported file where a pack says so; Quaternius Universal Animation Library CC0 1.0. `manifest.json` beside the files lists them. |
+| `openglcontext_people` figures | MakeHuman base mesh, targets and system assets CC0 1.0; garments CC0 1.0, or CC-BY 4.0 with the credit in each exported file where a pack says so; Quaternius Universal Animation Library CC0 1.0. `manifest.json` beside the files lists them. |
 | Fonts | The scenes' lettering uses a bold sans-serif face found on the machine (`lettering.find_font()`); none is shipped. |
 
 OpenGLContext, which the scenes run on, is BSD-3-Clause and a separate distribution.

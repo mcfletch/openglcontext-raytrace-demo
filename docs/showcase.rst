@@ -93,7 +93,7 @@ Triangle counts are of one instance. A light named in the last column is a node 
      - 1,100; 2,900; 100
      -
    * - ``people.pedestrian(seed, pose='stand', *, clothing=None)``
-     - one of twelve ``opengl_people`` figures doing ``'stand'``, ``'walk'``, ``'sit'``, ``'wait'`` or ``'phone'``, held at a phase of a
+     - one of twelve ``openglcontext_people`` figures doing ``'stand'``, ``'walk'``, ``'sit'``, ``'wait'`` or ``'phone'``, held at a phase of a
        clip until a scene's ``Cast`` plays it; ``asset.model`` is its ``CharacterModel`` and
        ``asset.activity`` what it is doing
      - 10,000
@@ -144,7 +144,7 @@ Light intensities follow the renderer's model: inverse-square from the node, ``a
 The people
 ----------
 
-``figures.FIGURES`` is the roster of twelve: sliders and garments for ``opengl_people`` (body shapes, ages, ancestries; the outfits,
+``figures.FIGURES`` is the roster of twelve: sliders and garments for ``openglcontext_people`` (body shapes, ages, ancestries; the outfits,
 hair, shoes and hats of its CC0 packs). The files are generated, not committed:
 
 .. code-block:: console
@@ -155,7 +155,7 @@ hair, shoes and hats of its CC0 packs). The files are generated, not committed:
 They go in ``showcase/figures`` under the engine's directory in the user's application data directory
 (``figures.figure_directory()``), 6.8 to 9.4 MB each with the 43 Quaternius clips. ``manifest.json`` beside them records each file's size,
 SHA-256 and recipe and the licences of the data: MakeHuman's base mesh, targets and system assets are CC0 1.0, garments from packs
-marked CC-BY carry their credit in the exported file, and the Quaternius Universal Animation Library is CC0 1.0. ``opengl_people`` is
+marked CC-BY carry their credit in the exported file, and the Quaternius Universal Animation Library is CC0 1.0. ``openglcontext_people`` is
 imported only by the generator. Where the files are absent ``pedestrian`` returns a mannequin of the same pose with ``asset.model``
 None.
 

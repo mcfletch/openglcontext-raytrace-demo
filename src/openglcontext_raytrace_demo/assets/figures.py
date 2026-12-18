@@ -1,8 +1,8 @@
 """The roster of people the showcase scene is populated from: recipes, the generator, the content directory and the manifest.
 
-Twelve figures are made by ``opengl_people`` (MakeHuman bodies shaped by sliders and dressed in garments of its CC0 packs, rigged to a
+Twelve figures are made by ``openglcontext_people`` (MakeHuman bodies shaped by sliders and dressed in garments of its CC0 packs, rigged to a
 VRM skeleton, written as skinned glTF with Quaternius clips) and kept as ``.glb`` files in a content directory, not in the repository.
-``opengl_people`` is imported only here and only when a figure is generated; a program that finds the files already generated does not need
+``openglcontext_people`` is imported only here and only when a figure is generated; a program that finds the files already generated does not need
 it.  ``python -m openglcontext_raytrace_demo.assets.figures`` generates the roster and writes ``manifest.json`` beside it, with each file's
 SHA-256, size, the recipe it was made from and the licences of the data it holds.
 """
@@ -23,7 +23,7 @@ __all__ = ['FIGURES', 'Figure', 'LICENCES', 'figure_directory', 'figure_path', '
 
 @dataclass(frozen=True)
 class Figure:
-    """One member of the roster: a name and the ``opengl_people`` sliders and garments that make it, and what to say about its age and build."""
+    """One member of the roster: a name and the ``openglcontext_people`` sliders and garments that make it, and what to say about its age and build."""
 
     name: str
     values: dict[str, Any] = field(default_factory=dict)
@@ -105,16 +105,16 @@ def manifest(directory: Optional[str] = None) -> dict[str, Any]:
     for figure in present(directory):
         path = figure_path(figure.name, directory)
         entries.append(dict(name=figure.name, file=os.path.basename(path), bytes=os.path.getsize(path), sha256=_digest(path), recipe=figure.values, note=figure.note))
-    return dict(generator='opengl_people', licences=LICENCES, figures=entries)
+    return dict(generator='openglcontext_people', licences=LICENCES, figures=entries)
 
 
 def generate(directory: Optional[str] = None, names: Optional[Sequence[str]] = None, force: bool = False) -> list[str]:
-    """Generate the figures of the roster (or ``names``) with ``opengl_people`` into ``directory``; the paths made.
+    """Generate the figures of the roster (or ``names``) with ``openglcontext_people`` into ``directory``; the paths made.
 
-    A file already there is kept unless ``force``.  Raises ``ImportError`` where ``opengl_people`` is not installed and its data
-    (``opengl-people-fetch``) is not fetched.
+    A file already there is kept unless ``force``.  Raises ``ImportError`` where ``openglcontext_people`` is not installed and its data
+    (``oglc-people-fetch``) is not fetched.
     """
-    from opengl_people.generate import generate as make  # noqa: PLC0415 opengl_people is the generator's alone, loaded when asked
+    from openglcontext_people.generate import generate as make  # noqa: PLC0415 openglcontext_people is the generator's alone, loaded when asked
     directory = directory or figure_directory(True)
     os.makedirs(directory, exist_ok=True)
     made = []
@@ -132,7 +132,7 @@ def generate(directory: Optional[str] = None, names: Optional[Sequence[str]] = N
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(prog='showcase-figures', description='Generate the showcase scene\'s people with opengl_people.')
+    parser = argparse.ArgumentParser(prog='showcase-figures', description='Generate the showcase scene\'s people with openglcontext_people.')
     parser.add_argument('--directory', help='where to write the figures (default: the content directory)')
     parser.add_argument('--force', action='store_true', help='make a figure again where its file exists')
     parser.add_argument('--list', action='store_true', help='list the roster and which files are present')

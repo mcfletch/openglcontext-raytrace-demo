@@ -36,10 +36,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The people of the scenes are skinned glTF figures that opengl_people generates
+# The people of the scenes are skinned glTF figures that openglcontext_people generates
 # (python -m openglcontext_raytrace_demo.assets.figures); a program that finds
 # the files already generated does not need it.
-people = ["opengl_people"]
+people = ["openglcontext-people"]
 test = ["pytest>=7", "pytest-timeout", "tomli; python_version < '3.11'"]
 dev = ["openglcontext-raytrace-demo[test]", "ruff", "mypy"]
 
@@ -127,7 +127,7 @@ warn_unused_ignores = true
 ignore_missing_imports = false
 
 [[tool.mypy.overrides]]
-module = ["fontTools.*", "opengl_people", "opengl_people.*", "ttfquery", "ttfquery.*"]
+module = ["fontTools.*", "openglcontext_people", "openglcontext_people.*", "ttfquery", "ttfquery.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
