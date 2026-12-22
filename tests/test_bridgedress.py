@@ -107,6 +107,31 @@ class TestQuay:
         assert size[0] > 4.0 and size[2] < size[0]
         assert points[:, 0].mean() == pytest.approx(4.0, abs=0.6)
 
+    @pytest.mark.parametrize('outward', [True, False])
+    def test_a_hulls_skin_is_open_along_its_gunwales_and_closed_at_the_transom_and_the_bow(self, outward):
+        """Every edge that belongs to one triangle lies on a gunwale: the plates at both ends leave nothing to see into, and each faces the way the skin does."""
+        rings = bridgedress._hull(4.6, 1.5, 0.5)
+        skin = bridgedress.hull_skin(rings, outward)
+        points = np.round(skin.positions.astype('f8'), 4)
+        welded = {}
+        ids = np.array([welded.setdefault(tuple(row), len(welded)) for row in points])
+        uses: dict[tuple[int, int], int] = {}
+        for a, b, c in ids[skin.indices.reshape(-1, 3)]:
+            for edge in ((a, b), (b, c), (c, a)):
+                key = (min(edge), max(edge))
+                uses[key] = uses.get(key, 0) + 1
+        place = {index: point for point, index in welded.items()}
+        gunwales = {round(float(y), 4) for y in rings[:, [0, -1], 1].ravel()}
+        open_edges = [key for key, count in uses.items() if count == 1]
+        assert open_edges
+        for a, b in open_edges:
+            assert place[a][1] in gunwales and place[b][1] in gunwales, ('an open edge below the gunwale', place[a], place[b])
+        assert max(count for count in uses.values()) == 2
+        triangles = skin.indices.reshape(-1, 3)
+        corners = skin.positions.astype('f8')
+        wound = np.cross(corners[triangles[:, 1]] - corners[triangles[:, 0]], corners[triangles[:, 2]] - corners[triangles[:, 0]])
+        assert (np.sum(wound * skin.normals[triangles[:, 0]], axis=1) > 0).all()
+
     def test_turning_a_skiff_turns_its_length_toward_z(self):
         shapes = bridgedress.skiff(_quay_materials(), (0.0, 0.0, 0.0), math.pi / 2, 4.6)
         points = np.concatenate([s.geometry.positions for s in shapes])
