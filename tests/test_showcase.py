@@ -411,3 +411,27 @@ def test_a_camera_path_that_plays_keeps_an_offscreen_loop_running_its_idle_phase
     assert context.wantsMoreFrames(idle('hero')) is True
     assert context.wantsMoreFrames(idle(None)) is False
     assert context.wantsMoreFrames(idle(None, converge=2)) is True
+
+
+def test_the_ray_options_are_flipped_for_two_frames_once_the_scene_has_loaded():
+    from types import SimpleNamespace
+
+    from OpenGLContext.contextdefinition import ContextDefinition
+    from OpenGLContext.events.animations import Animations
+
+    from openglcontext_raytrace_demo import main as showcase
+
+    animations = Animations()
+    loading = [3]
+    definition = ContextDefinition(rayTracedShadows=True, rayTracedReflections=True, rayTracedOcclusion=False)
+    context = SimpleNamespace(contextDefinition=definition, shapesPreparing=lambda: loading[0], animate=animations.animate)
+    showcase.warmup_for(context).attach(context)
+    seen = []
+    for tick in range(6):
+        loading[0] = max(0, loading[0] - 1)
+        animations.frame(tick * 0.016)
+        seen.append((definition.rayTracedShadows, definition.rayTracedReflections, definition.rayTracedOcclusion))
+    assert seen[:2] == [(True, True, False)] * 2
+    assert seen[2:4] == [(False, False, True)] * 2
+    assert seen[4:] == [(True, True, False)] * 2
+    assert len(animations) == 0
