@@ -527,11 +527,14 @@ class Bridge:
             self._drive(gltfcars.car_of(self.models, 'suv', paint='#b81e2d', seed=32, lights_on=False), EXTENT, -EXTENT, 38.0, plan.STREET[1] - 4.7)
         # people: on the promenade and the quay, under the highway, with umbrellas of shade nowhere
         if 'people' not in self.omit:
-            spots = ((1, 'stand', -33.0, -8.0, 0.5), (2, 'wait', -27.0, -8.7, 2.5), (3, 'phone', -12.0, -8.0, 1.2), (4, 'walk', -1.5, -8.7, -1.6), (5, 'walk', 2.5, -8.0, 1.6),
-                     (6, 'stand', 16.0, -8.7, 3.0), (7, 'phone', 25.0, -8.0, 0.2), (8, 'wait', 33.0, -8.7, 3.8), (9, 'walk', -18.0, -8.0, 1.6), (10, 'walk', 47.0, -10.0, -1.6),
-                     (11, 'stand', -3.0, 18.5, 3.1), (12, 'walk', -14.0, 18.6, -1.6), (13, 'stand', 8.0, 19.2, 0.4), (3, 'walk', 20.0, 18.4, 1.5), (4, 'phone', 38.0, 19.0, 3.0),
-                     (5, 'walk', -48.0, 18.4, 1.6), (6, 'stand', 55.0, 17.8, 2.8), (7, 'wait', -2.0, -26.0, 0.3), (8, 'walk', -22.0, -26.5, 1.6), (9, 'walk', 12.0, -26.4, -1.6),
-                     (10, 'stand', 70.0, -26.0, 0.0))
+            # the people who talk stand in twos, facing each other; whoever stands alone stands quietly or walks
+            spots = ((1, 'stand', -33.0, -8.0, 0.5), (2, 'wait', -27.0, -8.7, math.pi / 2), (14, 'wait', -25.9, -8.7, -math.pi / 2), (3, 'phone', -12.0, -8.0, 1.2),
+                     (4, 'walk', -1.5, -8.7, -1.6), (5, 'walk', 2.5, -8.0, 1.6),
+                     (6, 'walk', 16.0, -8.7, 3.0), (7, 'phone', 25.0, -8.0, 0.2), (8, 'wait', 33.0, -8.7, math.pi / 2), (12, 'wait', 34.1, -8.7, -math.pi / 2),
+                     (9, 'walk', -18.0, -8.0, 1.6), (10, 'walk', 47.0, -10.0, -1.6),
+                     (11, 'walk', -3.0, 18.5, 3.1), (12, 'walk', -14.0, 18.6, -1.6), (13, 'stand', 8.0, 19.2, 0.4), (3, 'walk', 20.0, 18.4, 1.5), (4, 'phone', 38.0, 19.0, 3.0),
+                     (5, 'walk', -48.0, 18.4, 1.6), (6, 'walk', 55.0, 17.8, 2.8), (7, 'wait', -2.0, -26.0, math.pi / 2), (13, 'wait', -0.9, -26.0, -math.pi / 2),
+                     (8, 'walk', -22.0, -26.5, 1.6), (9, 'walk', 12.0, -26.4, -1.6), (10, 'stand', 70.0, -26.0, 0.0))
             for seed, pose, x, z, yaw in spots:
                 self._place(people.pedestrian(seed, pose), x, z, yaw)
             self._place(people.dog(1), -8.5, -8.6, 1.0)
