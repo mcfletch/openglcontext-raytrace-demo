@@ -183,7 +183,7 @@ population (OpenGLContext ``docs/characters.rst``, section ``characters-populati
    * - ``'stand'``
      - ``Idle_Loop``: breathing and shifting weight
    * - ``'wait'``
-     - ``Idle_Talking_Loop``: the hands move as the figure talks
+     - ``Idle_Talking_Loop``: the hands move as the figure talks, while a ``'stand'``, ``'wait'`` or ``'phone'`` figure is within ``cast.SPEAKING`` (2.5 m); a ``'wait'`` figure with nobody that near plays ``Idle_Loop``
    * - ``'phone'``
      - ``Idle_Talking_Loop`` with the right arm held to the ear (``cast.PHONE_ARM``, a ``constant_pose`` clip) over it; the roster has no phone clip
    * - ``'sit'``
