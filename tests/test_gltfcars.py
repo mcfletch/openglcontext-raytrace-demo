@@ -107,6 +107,31 @@ class TestTheAsset:
         assert first.children[0] is second.children[0]
 
 
+class TestOneFileOneRead:
+    def test_each_paint_of_a_model_builds_from_one_parse_of_its_file(self, cars_dir, monkeypatch):
+        from OpenGLContext.loaders.gltf import loader
+
+        decoded = []
+        real = loader._decode_document
+        monkeypatch.setattr(loader, '_decode_document', lambda data: decoded.append(1) or real(data))
+        models = gltfcars.CarModels(cars_dir)
+        for paint in ('#ff0000', '#00ff00', '#0000ff'):
+            models.car('lowrider', paint=paint)
+        assert len(decoded) == 1
+
+    def test_the_paints_of_a_model_share_its_vertex_arrays(self, cars_dir):
+        from OpenGLContext.scenegraph.walk import reachable
+
+        models = gltfcars.CarModels(cars_dir)
+
+        def positions(paint):
+            scene = models._scene('coupe50', paint, True)
+            return [node.geometry.positions for node in reachable(scene.group) if isinstance(getattr(node, 'geometry', None), PBRMesh)]
+
+        red, blue = positions('#ff0000'), positions('#0000ff')
+        assert red and all(a is b for a, b in zip(red, blue, strict=True))
+
+
 class TestTheLamps:
     def test_the_headlamps_and_tail_lamps_glow_when_the_lights_are_on(self, cars_dir):
         models = gltfcars.CarModels(cars_dir)
