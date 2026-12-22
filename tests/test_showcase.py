@@ -96,6 +96,20 @@ class TestTheKeys:
         assert local.press('c', ContextDefinition()) == 'cloud: broken' and local.weather.overcast == 0.5
         assert local.press('c', ContextDefinition()) == 'cloud: overcast' and np.array_equal(local.sky.panorama, overcast)
 
+    def test_with_the_sky_painted_on_a_thread_the_keys_return_before_the_new_sky_is_installed(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        local = Showcase(detail=0.25, towers=3)
+        before = np.array(local.sky.panorama, copy=True)
+        with ThreadPoolExecutor(1) as workers:
+            local.weather_sky.workers = workers
+            assert local.press('n', ContextDefinition()) == 'time: %s' % TIMES[1][0]
+            assert np.array_equal(local.sky.panorama, before)
+            workers.submit(lambda: None).result()
+            while not local.weather_sky.sync():
+                workers.submit(lambda: None).result()
+        assert local.sky.panorama.mean() < before.mean()
+
     def test_time_of_day_changes_the_sky_and_wraps(self):
         local = Showcase(detail=0.25, towers=3)
         first = np.array(local.sky.panorama, copy=True)
