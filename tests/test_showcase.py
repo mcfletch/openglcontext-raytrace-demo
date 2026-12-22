@@ -96,6 +96,20 @@ class TestTheKeys:
         assert local.press('c', ContextDefinition()) == 'cloud: broken' and local.weather.overcast == 0.5
         assert local.press('c', ContextDefinition()) == 'cloud: overcast' and np.array_equal(local.sky.panorama, overcast)
 
+    def test_with_the_sky_painted_on_a_thread_the_keys_return_before_the_new_sky_is_installed(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        local = Showcase(detail=0.25, towers=3)
+        before = np.array(local.sky.panorama, copy=True)
+        with ThreadPoolExecutor(1) as workers:
+            local.weather_sky.workers = workers
+            assert local.press('n', ContextDefinition()) == 'time: %s' % TIMES[1][0]
+            assert np.array_equal(local.sky.panorama, before)
+            workers.submit(lambda: None).result()
+            while not local.weather_sky.sync():
+                workers.submit(lambda: None).result()
+        assert local.sky.panorama.mean() < before.mean()
+
     def test_time_of_day_changes_the_sky_and_wraps(self):
         local = Showcase(detail=0.25, towers=3)
         first = np.array(local.sky.panorama, copy=True)
@@ -397,3 +411,27 @@ def test_a_camera_path_that_plays_keeps_an_offscreen_loop_running_its_idle_phase
     assert context.wantsMoreFrames(idle('hero')) is True
     assert context.wantsMoreFrames(idle(None)) is False
     assert context.wantsMoreFrames(idle(None, converge=2)) is True
+
+
+def test_the_ray_options_are_flipped_for_two_frames_once_the_scene_has_loaded():
+    from types import SimpleNamespace
+
+    from OpenGLContext.contextdefinition import ContextDefinition
+    from OpenGLContext.events.animations import Animations
+
+    from openglcontext_raytrace_demo import main as showcase
+
+    animations = Animations()
+    loading = [3]
+    definition = ContextDefinition(rayTracedShadows=True, rayTracedReflections=True, rayTracedOcclusion=False)
+    context = SimpleNamespace(contextDefinition=definition, shapesPreparing=lambda: loading[0], animate=animations.animate)
+    showcase.warmup_for(context).attach(context)
+    seen = []
+    for tick in range(6):
+        loading[0] = max(0, loading[0] - 1)
+        animations.frame(tick * 0.016)
+        seen.append((definition.rayTracedShadows, definition.rayTracedReflections, definition.rayTracedOcclusion))
+    assert seen[:2] == [(True, True, False)] * 2
+    assert seen[2:4] == [(False, False, True)] * 2
+    assert seen[4:] == [(True, True, False)] * 2
+    assert len(animations) == 0

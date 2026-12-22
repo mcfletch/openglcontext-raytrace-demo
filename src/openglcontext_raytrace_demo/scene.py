@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, ClassVar
 
 import numpy as np
@@ -121,8 +122,14 @@ class Showcase:
 
     # -- the people ---------------------------------------------------------------
     def start(self, context: Any) -> None:
-        """Step the people each frame on ``context``, posed on its device and by what its camera sees."""
+        """Step the people each frame on ``context``, posed on its device and by what its camera sees.
+
+        From here the sky is painted on a thread of its own: a key that changes the time of day or the cloud keeps the sky in force until the new
+        panorama is painted, and the frame after installs it.  The other levels of cloud are painted now, so that ``c`` installs at once."""
         self.cast.start(context)
+        self.weather_sky.workers = ThreadPoolExecutor(1, thread_name_prefix='sky')
+        self.weather_sky.warm()
+        context.animate(lambda _step: self.weather_sky.sync())
 
     def settle(self, seconds: float = 0.0, eye: Any = None) -> int:
         """Run the people ``seconds`` on and pose each where it has got to, for a still or a test; the number posed."""
@@ -131,9 +138,10 @@ class Showcase:
     # -- the sky -----------------------------------------------------------------
     def _panorama(self, overcast: float) -> Any:
         """The panorama of the time of day and ``overcast``, painted once."""
-        key = (self.time, overcast)
+        time = self.time
+        key = (time, overcast)
         if key not in self._skies:
-            self._skies[key] = dusksky.dusk_panorama(DUSK_SKY if self.detail >= 1.0 else DUSK_SKY // 2, night=TIMES[self.time][1], sun_azimuth=math.radians(40.0),
+            self._skies[key] = dusksky.dusk_panorama(DUSK_SKY if self.detail >= 1.0 else DUSK_SKY // 2, night=TIMES[time][1], sun_azimuth=math.radians(40.0),
                                                      sun_elevation=1.5, brightness=1.2, haze=0.7, overcast=overcast)
         return self._skies[key]
 
@@ -379,6 +387,7 @@ class Showcase:
         if key == 'n':
             self.time = (self.time + 1) % len(TIMES)
             self.weather_sky.repaint()
+            self.weather_sky.warm()
             night = TIMES[self.time][1]
             self.moon.intensity = 0.8 * (1.0 - 0.5 * night)
             return 'time: %s' % TIMES[self.time][0]

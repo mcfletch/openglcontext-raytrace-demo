@@ -18,6 +18,7 @@ No GL: :meth:`Cast.update` takes the context only to read its camera and to hand
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, Optional
 
@@ -64,11 +65,14 @@ CLIPS: Mapping[str, tuple[str, Optional[tuple[str, tuple[str, ...]]]]] = {
     'ride': ('Driving_Loop', None),
 }
 
-#: The swing of a cyclist's legs, ``(axis, amplitude in radians, phase in cycles)`` for each joint: the thighs half a turn apart and the knees a quarter behind them.
+#: The swing of a cyclist's legs, ``(axis, amplitude in radians, phase in cycles)`` for each joint: the thighs half a turn apart and each knee a quarter of a turn from its thigh, the feet tracing a loop of about a crank's reach.
 PEDALLING: Mapping[str, tuple[tuple[float, float, float], float, float]] = {
-    'leftUpperLeg': ((1.0, 0.0, 0.0), 0.45, 0.0), 'rightUpperLeg': ((1.0, 0.0, 0.0), 0.45, 0.5),
-    'leftLowerLeg': ((1.0, 0.0, 0.0), 0.55, 0.25), 'rightLowerLeg': ((1.0, 0.0, 0.0), 0.55, 0.75),
+    'leftUpperLeg': ((1.0, 0.0, 0.0), 0.32, 0.5), 'rightUpperLeg': ((1.0, 0.0, 0.0), 0.32, 0.0),
+    'leftLowerLeg': ((1.0, 0.0, 0.0), 0.4, 0.25), 'rightLowerLeg': ((1.0, 0.0, 0.0), 0.4, 0.75),
 }
+#: The metres within which figures standing about are in conversation, and the activities of those that can be talked to.
+SPEAKING = 2.5
+COMPANY = frozenset({'stand', 'wait', 'phone'})
 #: The metres a second a cyclist rides at.
 SPEED = (3.8, 5.0)
 
@@ -109,19 +113,30 @@ class Cast:
     def adopt(self, children: Iterable[Any]) -> int:
         """Take the figures among ``children`` (assets tagged with an ``activity`` and carrying a model) into the cast; how many."""
         taken = 0
+        children = list(children)
+        standing = [(float(a.translation[0]), float(a.translation[2])) for a in children
+                    if getattr(a, 'model', None) is not None and getattr(a, 'activity', '') in COMPANY]
         for asset in children:
             if getattr(asset, 'activity', '') == 'dog':
                 self.add_dog(asset)
                 taken += 1
                 continue
             if getattr(asset, 'model', None) is not None and (getattr(asset, 'activity', '') in CLIPS or getattr(asset, 'activity', '') in ('walk', 'cycle')):
-                self.add(asset)
+                spot = (float(asset.translation[0]), float(asset.translation[2]))
+                company = sum(1 for other in standing if math.hypot(other[0] - spot[0], other[1] - spot[1]) <= SPEAKING)
+                self.add(asset, company=company > 1)
                 taken += 1
         return taken
 
-    def add(self, asset: Any) -> int:
-        """Give ``asset``, a figure placed by the scene, its animation; its row in the population."""
+    def add(self, asset: Any, company: bool = True) -> int:
+        """Give ``asset``, a figure placed by the scene, its animation; its row in the population.
+
+        A figure whose activity is ``'wait'`` talks while ``company`` says someone is standing within :data:`SPEAKING` metres, and
+        stands quietly where nobody is: :meth:`adopt` works that out from where the scene put everyone.
+        """
         model, activity = asset.model, asset.activity
+        if activity == 'wait' and not company:
+            activity = 'stand'
         constant_pose(model, 'Phone_Ear', PHONE_ARM)
         swing(model, 'Pedal', PEDALLING, period=1.0)
         self.assets.append(asset)

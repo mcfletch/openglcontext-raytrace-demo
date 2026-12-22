@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from openglcontext_raytrace_demo.assets import figures, kit, people
-from openglcontext_raytrace_demo.cast import PHONE_ARM, Cast, routes_of
+from openglcontext_raytrace_demo.cast import PHONE_ARM, SPEAKING, Cast, routes_of
 
 pytestmark = pytest.mark.skipif(not figures.present(), reason='the roster of figures is not generated (python -m openglcontext_raytrace_demo.assets.figures)')
 
@@ -27,12 +27,34 @@ def clips_of(asset):
 
 class TestWhoPlaysWhat:
 
-    @pytest.mark.parametrize('activity, clip', [('stand', 'Idle_Loop'), ('wait', 'Idle_Talking_Loop'), ('phone', 'Idle_Talking_Loop'), ('sit', 'Sitting_Idle_Loop')])
+    @pytest.mark.parametrize('activity, clip', [('stand', 'Idle_Loop'), ('phone', 'Idle_Talking_Loop'), ('sit', 'Sitting_Idle_Loop')])
     def test_a_figure_plays_the_clip_of_what_it_is_doing(self, activity, clip):
         cast = Cast(ROUTES)
         asset = placed(people.pedestrian(1, activity), 5.0, -20.0)
         cast.adopt([asset])
         assert clips_of(asset)['base'] == [clip]
+
+    def test_a_figure_waiting_alone_has_nobody_to_talk_to_and_stands_quietly(self):
+        cast = Cast(ROUTES)
+        asset = placed(people.pedestrian(1, 'wait'), 5.0, -20.0)
+        cast.adopt([asset])
+        assert clips_of(asset)['base'] == ['Idle_Loop']
+
+    @pytest.mark.parametrize('partner', ['wait', 'stand', 'phone'])
+    def test_a_figure_waiting_within_speaking_distance_of_another_talks(self, partner):
+        cast = Cast(ROUTES)
+        waiting = placed(people.pedestrian(1, 'wait'), 5.0, -20.0)
+        other = placed(people.pedestrian(2, partner), 6.2, -20.0)
+        cast.adopt([waiting, other])
+        assert clips_of(waiting)['base'] == ['Idle_Talking_Loop']
+
+    def test_a_figure_waiting_beyond_speaking_distance_of_the_others_stands_quietly(self):
+        cast = Cast(ROUTES)
+        waiting = placed(people.pedestrian(1, 'wait'), 5.0, -20.0)
+        far = placed(people.pedestrian(2, 'wait'), 5.0 + 2.0 * SPEAKING, -20.0)
+        walking = placed(people.pedestrian(3, 'walk'), 5.5, -20.0)
+        cast.adopt([waiting, far, walking])
+        assert clips_of(waiting)['base'] == ['Idle_Loop'] and clips_of(far)['base'] == ['Idle_Loop']
 
     def test_a_phone_call_holds_the_right_arm_to_the_ear_over_the_idle(self):
         cast = Cast(ROUTES)
@@ -85,6 +107,23 @@ class TestWhoPlaysWhat:
         bike = placed(people.cyclist(), 0.0, -30.0)
         row = cast.add(bike)
         assert not cast.population.is_driven(row) and cast.population.is_carried(row)
+
+    @pytest.mark.parametrize('foot', ['leftFoot', 'rightFoot'])
+    def test_a_cyclists_feet_go_forward_over_the_top_and_back_along_the_bottom(self, foot):
+        """Each foot's path, seen from the side with the bicycle's heading to the right, is traced clockwise: forward at the top of the stroke, down at the front, back at the bottom."""
+        cast = Cast(ROUTES)
+        bike = placed(people.cyclist(), -10.0, -8.2, -math.pi / 2)
+        cast.add(bike)
+        model = bike.model
+        pedalling = model.mixer.layer('pedal').tracks[0]
+        rig = model.mixer.rig
+        path = []
+        for moment in np.linspace(0.0, 1.0, 12, endpoint=False):
+            pedalling.time = float(moment)
+            world = rig.world_matrices(*model.mixer.blended_pose())[rig.slot_of[model.humanoid.node(foot)]]
+            path.append((float(world[3, 2]), float(world[3, 1])))
+        turned = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(path, path[1:] + path[:1], strict=True)) / 2.0
+        assert turned < -0.02, f'{foot} is traced the wrong way round: {turned:.3f}'
 
     def test_walkers_pace_and_lane_are_their_own(self):
         cast = Cast(ROUTES)

@@ -6,8 +6,8 @@ lamp as a material ``<prefix>.light.<name>`` that loads dark; its coarser levels
 ``ScreenCoverageLOD`` nodes.  The origin is on the ground at the middle of the body, the nose toward -Z, in metres.
 
 The scene's car kinds (``'sedan'``, ``'suv'``, ``'pickup'``, ``'lowrider'``) each map to the models of :data:`BODIES` that stand in for them; the
-kinds without one (``'police'``) are left to the procedural cars.  A model painted a colour is loaded once for it, and every car of that model and
-colour shares the loaded nodes.  No GL.
+kinds without one (``'police'``) are left to the procedural cars.  A model's file is parsed once and its vertex arrays are shared by every paint;
+a model painted a colour is built once for it, and every car of that model and colour shares the built nodes.  No GL.
 """
 from __future__ import annotations
 
@@ -50,6 +50,7 @@ class CarModels:
     def __init__(self, directory: str | Path) -> None:
         self.directory = Path(directory)
         self._loaded: dict[tuple[str, str, bool], Any] = {}
+        self._documents: dict[str, Any] = {}
         #: The assets :meth:`car` has made, which a scene keeps out of what it merges into static meshes: a merge would fold the levels of detail into one.
         self.made: list[kit.Asset] = []
         #: The models whose file is in the directory, by name.
@@ -88,17 +89,27 @@ class CarModels:
         self.made.append(asset)
         return asset
 
+    def _document(self, model: str) -> Any:
+        """The parsed file of ``model``, read the first time a car of it is made."""
+        document = self._documents.get(model)
+        if document is None:
+            from OpenGLContext.loaders.gltf.loader import parse_gltf  # noqa: PLC0415 only a scene that uses models loads a file
+
+            document = self._documents[model] = parse_gltf(str(self.paths[model]))
+            log.info('car model %s read from %s', model, self.paths[model])
+        return document
+
     def _scene(self, model: str, paint: str, lights_on: bool) -> Any:
         key = (model, paint, lights_on)
         scene = self._loaded.get(key)
         if scene is None:
             from OpenGLContext.loaders.gltf.loader import load_gltf  # noqa: PLC0415 only a scene that uses models loads a file
 
-            scene = self._loaded[key] = load_gltf(str(self.paths[model]))
+            scene = self._loaded[key] = load_gltf(document=self._document(model))
             # a car's meshes are never edited, so the renderer keeps them in its static store instead of drawing each as a loose shape
             scene.mark_static()
             self._finish(scene, prefix_of(model), paint, lights_on)
-            log.info('car model %s loaded from %s', model, self.paths[model])
+            log.debug('car model %s built in %s, lights %s', model, paint, 'on' if lights_on else 'off')
         return scene
 
     @staticmethod

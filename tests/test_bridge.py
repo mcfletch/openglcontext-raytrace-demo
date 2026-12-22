@@ -10,6 +10,7 @@ from OpenGLContext.viewer.camerapath import CameraPath
 from openglcontext_raytrace_demo import bridge_main, bridgeplan, viaduct
 from openglcontext_raytrace_demo import main as showcase_main
 from openglcontext_raytrace_demo.bridge import SITTERS, SUN_AZIMUTH, TIMES, Bridge
+from openglcontext_raytrace_demo.cast import SPEAKING
 from tests.tomlreader import tomllib
 
 
@@ -398,6 +399,22 @@ class TestThePeople:
                 if image is not None and float(material.roughness) > 0.3:
                     albedo = texture_peak(image) * float(np.mean(material.baseColor))
                     assert albedo <= CLOTH_ALBEDO + 1e-3, (albedo, material.roughness)
+
+    def test_the_people_who_talk_stand_in_twos_facing_each_other_and_the_others_are_not_talking(self, scene):
+        figures = [a for a in scene.cast.assets if getattr(a, 'model', None) is not None]
+        talkers = [a for a in figures if a.activity == 'wait']
+        assert talkers, 'the scene has conversations'
+        for talker in talkers:
+            assert [t.clip.name for layer in talker.model.mixer.layers for t in layer.tracks if layer.name == 'base'] == ['Idle_Talking_Loop']
+            x, z = float(talker.translation[0]), float(talker.translation[2])
+            yaw = float(talker.rotation[1]) * float(talker.rotation[3])
+            heard = [o for o in figures if o is not talker and np.hypot(float(o.translation[0]) - x, float(o.translation[2]) - z) <= SPEAKING]
+            assert heard, ('talking to nobody', x, z)
+            facing = [o for o in heard if np.cos(np.arctan2(float(o.translation[0]) - x, float(o.translation[2]) - z) - yaw) > 0.9]
+            assert facing, ('talking with the back turned', x, z)
+        for figure in figures:
+            if figure.activity in ('stand', 'walk'):
+                assert 'Idle_Talking_Loop' not in [t.clip.name for layer in figure.model.mixer.layers for t in layer.tracks]
 
     def test_no_figure_stands_in_the_canal_on_the_bank_in_a_column_or_a_prop_or_another_figure_except_the_bench_it_sits_on(self, scene):
         figures = [a for a in scene.placed if getattr(a, 'model', None) is not None]

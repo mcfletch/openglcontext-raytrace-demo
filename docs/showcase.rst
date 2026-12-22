@@ -183,7 +183,7 @@ population (OpenGLContext ``docs/characters.rst``, section ``characters-populati
    * - ``'stand'``
      - ``Idle_Loop``: breathing and shifting weight
    * - ``'wait'``
-     - ``Idle_Talking_Loop``: the hands move as the figure talks
+     - ``Idle_Talking_Loop``: the hands move as the figure talks, while a ``'stand'``, ``'wait'`` or ``'phone'`` figure is within ``cast.SPEAKING`` (2.5 m); a ``'wait'`` figure with nobody that near plays ``Idle_Loop``
    * - ``'phone'``
      - ``Idle_Talking_Loop`` with the right arm held to the ear (``cast.PHONE_ARM``, a ``constant_pose`` clip) over it; the roster has no phone clip
    * - ``'sit'``
@@ -309,6 +309,11 @@ mode, ``p`` the prices. ``1``, ``2`` and ``3`` play the crane, walk and drive ca
 (``src/openglcontext_raytrace_demo/paths/*.json``, OpenGLContext ``docs/viewer.rst``, section ``viewer-camera-path``) and ``0`` stops one. ``--at hero:6`` holds the camera at
 second 6 of a path for a still, ``--loop`` repeats a path, and ``--no-rays``, ``--no-fog``, ``--no-emissive``, ``--no-weather``,
 ``--no-traffic``, ``--emissive-threshold`` and ``--exposure`` change what is drawn.
+
+Once the scene has loaded, a window that is not a still draws two frames with the traced shadows, reflections and occlusion in the other state
+(``main.warmup_for``, OpenGLContext ``docs/vulkan.rst``, section "Building a scene over frames"), so that ``s``, ``g`` and ``o`` find their
+pipelines and structures built.  ``c`` and ``n`` install a sky that a thread of its own painted and prepared, and the probe of the new sky is drawn
+over the frames that follow.
 
 The quality ladder is on (OpenGLContext ``docs/vulkan.rst``, section ``vulkan-quality-ladder``): while the GPU takes longer than 15 ms a frame, the lights of half the pixels'
 blocks and half the reflection rays are traced each frame, fewer lamps have halos in the fog, and then the lit surfaces are shaded once
@@ -543,6 +548,11 @@ mode, ``p`` the prices. ``1``, ``2`` and ``3`` play the crane, walk and drive ca
 (``src/openglcontext_raytrace_demo/paths/*.json``, OpenGLContext ``docs/viewer.rst``, section ``viewer-camera-path``) and ``0`` stops one. ``--at hero:6`` holds the camera at
 second 6 of a path for a still, ``--loop`` repeats a path, and ``--no-rays``, ``--no-fog``, ``--no-emissive``, ``--no-weather``,
 ``--no-traffic``, ``--emissive-threshold`` and ``--exposure`` change what is drawn.
+
+Once the scene has loaded, a window that is not a still draws two frames with the traced shadows, reflections and occlusion in the other state
+(``main.warmup_for``, OpenGLContext ``docs/vulkan.rst``, section "Building a scene over frames"), so that ``s``, ``g`` and ``o`` find their
+pipelines and structures built.  ``c`` and ``n`` install a sky that a thread of its own painted and prepared, and the probe of the new sky is drawn
+over the frames that follow.
 
 The quality ladder is on (OpenGLContext ``docs/vulkan.rst``, section ``vulkan-quality-ladder``): while the GPU takes longer than 15 ms a frame, the lights of half the pixels'
 blocks and half the reflection rays are traced each frame, fewer lamps have halos in the fog, and then the lit surfaces are shaded once

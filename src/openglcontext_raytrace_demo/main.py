@@ -105,6 +105,20 @@ def definition_fields(options: Any) -> dict[str, Any]:
     return fields
 
 
+#: The options the number keys of a scene toggle that build something on the first frame they are drawn with.
+WARMED_OPTIONS = ('rayTracedShadows', 'rayTracedReflections', 'rayTracedOcclusion')
+
+
+def warmup_for(context: Any) -> Any:
+    """The :class:`~OpenGLContext.warmup.OptionWarmup` of :data:`WARMED_OPTIONS` on ``context``, which flips them for two frames once the scene has loaded.
+
+    A toggle pressed afterwards draws with what the flipped frames built, and costs a frame of ordinary length.
+    """
+    from OpenGLContext.warmup import OptionWarmup  # noqa: PLC0415 only a window that plays needs it
+
+    return OptionWarmup(context.contextDefinition, WARMED_OPTIONS, ready=lambda: not context.shapesPreparing())
+
+
 def play(options: Any, fields: dict[str, Any], make_scene: Callable[[], Any], paths: dict[str, str], *, title: str,
          setup: Optional[Callable[[Any, Any], None]] = None) -> int:
     """Open a window on the scene ``make_scene`` builds, with the camera paths ``paths`` (key to name) on its number keys.
@@ -144,6 +158,8 @@ def play(options: Any, fields: dict[str, Any], make_scene: Callable[[], Any], pa
                 self.showcase.start(self)
             if setup is not None:
                 setup(self.showcase, self.contextDefinition)
+            if not still:
+                warmup_for(self).attach(self)
             self.paths = {name: CameraPath.read(path_file(name)) for name in paths.values()}
             self.playing = None if still else options.path
             self.started: Optional[float] = None

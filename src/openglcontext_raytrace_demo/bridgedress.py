@@ -186,17 +186,29 @@ def _hull(length: float, beam: float, depth: float, stations: int = 11, points: 
     return rings
 
 
-def skiff(m: Any, at: tuple[float, float, float], yaw: float = 0.0, length: float = 4.6, paint: str = 'boat_blue') -> list[Any]:
-    """A rowing boat with its keel at ``at`` (x, y, z), pointing along x turned by ``yaw``: a painted hull, wooden thwarts and gunwales, oars shipped."""
+def hull_skin(rings: np.ndarray, outward: bool = True, repeat: float = 0.8) -> Any:
+    """The skin over a hull's ``rings`` with ``repeat`` texture repeats a metre, its transom and its bow closed by plates; the plates face out of the boat where ``outward`` and into it otherwise.
+
+    Each ring is a U, so the hull is open along the gunwales and nowhere else.
+    """
     from openglcontext_raytrace_demo.assets import kit as akit  # noqa: PLC0415 only the boats need it
 
+    if outward:
+        return akit.loft(rings, False, repeat, True, caps='fb')
+    stern = akit.fan(rings[0][::-1], (1.0, 0.0, 0.0), repeat)
+    bow = akit.fan(rings[-1][::-1], (-1.0, 0.0, 0.0), repeat)
+    return akit.merge([akit.loft(rings, False, repeat, False), stern, bow])
+
+
+def skiff(m: Any, at: tuple[float, float, float], yaw: float = 0.0, length: float = 4.6, paint: str = 'boat_blue') -> list[Any]:
+    """A rowing boat with its keel at ``at`` (x, y, z), pointing along x turned by ``yaw``: a painted hull, wooden thwarts and gunwales, oars shipped."""
     beam, depth = length * 0.34, 0.5
     rings = _hull(length, beam, depth)
     inside = rings * np.array([0.94, 1.0, 0.9]) + np.array([0.0, 0.04, 0.0])
     hull = build.Kit()
     place = lambda g: build.turned(g, yaw, at)  # noqa: E731 every piece is turned and moved the same way
-    hull.add(m[paint], place(akit.loft(rings, False, 0.8, True)))
-    hull.add(m['wood_boat'], place(akit.loft(inside, False, 0.8, False)))
+    hull.add(m[paint], place(hull_skin(rings, True)))
+    hull.add(m['wood_boat'], place(hull_skin(inside, False)))
     for x in (-0.15 * length, 0.12 * length, 0.28 * length):
         hull.add(m['wood_boat'], place(surfaces.moved(surfaces.block((0.22, 0.04, beam * 0.9)), (x, depth * 0.55, 0.0))))
     for side in (-1.0, 1.0):
@@ -211,11 +223,9 @@ def barge(m: Any, at: tuple[float, float, float], length: float = 11.0, beam: fl
     planters and a bicycle's worth of clutter, a chimney, a wheelhouse at the stern."""
     kit_ = build.Kit()
     x, y, z = at
-    from openglcontext_raytrace_demo.assets import kit as akit  # noqa: PLC0415 only the boats need it
-
     rings = _hull(length, beam, 1.15, stations=13, points=11) + np.array([x, y - 0.9, z])
-    kit_.add(m['barge_hull'], akit.loft(rings, False, 1.6, True))
-    kit_.add(m['barge_hull'], akit.loft(rings * np.array([1.0, 1.0, 1.0]) + np.array([0.0, 0.0, 0.0]) - (rings - np.array([x, y - 0.9, z])) * np.array([0.04, 0.0, 0.06]), False, 1.6, False))
+    kit_.add(m['barge_hull'], hull_skin(rings, True, 1.6))
+    kit_.add(m['barge_hull'], hull_skin(rings - (rings - np.array([x, y - 0.9, z])) * np.array([0.04, 0.0, 0.06]), False, 1.6))
     for side in (-1.0, 1.0):
         kit_.add(m['steel_dark'], surfaces.moved(surfaces.block((length * 0.86, 0.12, 0.08)), (x - length * 0.04, y + 0.22, z + side * (beam / 2.0 - 0.03))))
     cabin_len = length * 0.62
