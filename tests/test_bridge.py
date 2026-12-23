@@ -9,6 +9,7 @@ from OpenGLContext.viewer.camerapath import CameraPath
 
 from openglcontext_raytrace_demo import bridge_main, bridgeplan, viaduct
 from openglcontext_raytrace_demo import main as showcase_main
+from openglcontext_raytrace_demo.assets import figures
 from openglcontext_raytrace_demo.bridge import SITTERS, SUN_AZIMUTH, TIMES, Bridge
 from openglcontext_raytrace_demo.cast import SPEAKING
 from tests.tomlreader import tomllib
@@ -346,6 +347,10 @@ class TestTheLawn:
         assert ground.min() > 0.0
 
 
+#: For the cases about the figures' own skeletons, textures and clips: where the roster is not generated the scene's people are mannequins.
+needs_roster = pytest.mark.skipif(not figures.present(), reason='the roster of figures is not generated (python -m openglcontext_raytrace_demo.assets.figures)')
+
+
 class TestThePeople:
 
     @staticmethod
@@ -359,6 +364,7 @@ class TestThePeople:
         rel = world - np.array([bench.x, bench.y, bench.z])
         return np.array([rel[0] * c - rel[2] * s, rel[1], rel[0] * s + rel[2] * c])
 
+    @needs_roster
     def test_every_seated_figure_has_its_hips_over_the_seat_of_a_bench_and_its_pelvis_on_the_slats(self, scene):
         assert len(scene.seated) == len(SITTERS)
         for figure, bench in scene.seated:
@@ -381,6 +387,7 @@ class TestThePeople:
             assert 0.0 <= hip_y - bench.y - bridgeplan.BENCH_SEAT_TOP <= 0.14
             assert bridgeplan.seated_origin(bench, (0.0, 0.6, 0.0))[1] < y
 
+    @needs_roster
     def test_no_figure_wears_cloth_or_skin_whose_brightest_places_pass_the_limit_and_none_glows(self, scene):
         from openglcontext_raytrace_demo.bridge import CLOTH_ALBEDO, texture_peak
 
@@ -401,6 +408,7 @@ class TestThePeople:
                     albedo = texture_peak(image) * float(np.mean(material.baseColor))
                     assert albedo <= CLOTH_ALBEDO + 1e-3, (albedo, material.roughness)
 
+    @needs_roster
     def test_the_people_who_talk_stand_in_twos_facing_each_other_and_the_others_are_not_talking(self, scene):
         figures = [a for a in scene.cast.assets if getattr(a, 'model', None) is not None]
         talkers = [a for a in figures if a.activity == 'wait']
@@ -417,6 +425,7 @@ class TestThePeople:
             if figure.activity in ('stand', 'walk'):
                 assert 'Idle_Talking_Loop' not in [t.clip.name for layer in figure.model.mixer.layers for t in layer.tracks]
 
+    @needs_roster
     def test_no_figure_stands_in_the_canal_on_the_bank_in_a_column_or_a_prop_or_another_figure_except_the_bench_it_sits_on(self, scene):
         figures = [a for a in scene.placed if getattr(a, 'model', None) is not None]
         others = [a for a in scene.placed if getattr(a, 'model', None) is None]
