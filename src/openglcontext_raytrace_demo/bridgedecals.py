@@ -68,7 +68,7 @@ def graffiti(seed: int = 0, size: tuple[int, int] = (1024, 512), word: str | Non
     drips = Image.new('L', size, 0)
     drip = ImageDraw.Draw(drips)
     columns = np.nonzero(interior_mask.max(axis=0) > 0.5)[0]
-    for x in rng.choice(columns, size=min(len(columns), 7), replace=False):
+    for x in rng.choice(columns, size=min(len(columns), 7), replace=False).tolist():
         rows = np.nonzero(interior_mask[:, x] > 0.5)[0]
         y0 = int(rows.max())
         run = int(rng.uniform(0.08, 0.28) * height)

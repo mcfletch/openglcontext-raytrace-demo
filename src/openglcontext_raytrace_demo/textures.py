@@ -552,7 +552,7 @@ def facade(columns: int, floors: int, scale: int = 6, seed: int = 0, tint: Seque
         rough[y0:y0 + max(1, scale // 5), :] = 0.4
         metal[y0:y0 + max(1, scale // 5), :] = 1.0
     shifted = rng.random((floors, columns)) < 0.12
-    for floor, column in zip(*np.nonzero(shifted)):
+    for floor, column in np.argwhere(shifted).tolist():
         base[floor * scale + 1:(floor + 1) * scale, column * scale + 1:(column + 1) * scale] = (0.02, 0.04, 0.06)
     return Maps(base, rough, metal, relief)
 

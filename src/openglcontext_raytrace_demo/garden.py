@@ -72,7 +72,8 @@ def ground_height(x: np.ndarray, z: np.ndarray) -> np.ndarray:
     swells = 0.55 * np.sin(x * 0.045 + 1.3) * np.cos(z * 0.06 - 0.4) + 0.35 * np.sin(x * 0.11 + z * 0.09) + 0.12 * np.sin(x * 0.31 - z * 0.27)
     level = _smooth(3.0, 11.0, np.abs(z))
     pond = (x >= POND[0] + 0.3) & (x <= POND[1] - 0.3) & (z >= POND[2] + 0.3) & (z <= POND[3] - 0.3)
-    return np.where(pond, POND_BED, swells * level)
+    height: np.ndarray = np.where(pond, POND_BED, swells * level)
+    return height
 
 
 class Garden:

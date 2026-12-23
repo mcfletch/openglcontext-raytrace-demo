@@ -440,10 +440,10 @@ def cards(centres: np.ndarray, size: np.ndarray | float, rng: np.random.Generato
     # a card whose geometric normal opposes the face is wound the other way, since the stored normals say which side is the front
     wound = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
     flipped = np.sum(wound * face, axis=1) < 0.0
-    indices = indices.reshape(count, 6)
-    indices[flipped] = indices[flipped][:, [0, 2, 1, 3, 5, 4]]
+    quads = indices.reshape(count, 6)
+    quads[flipped] = quads[flipped][:, [0, 2, 1, 3, 5, 4]]
     return Geometry(corners.reshape(-1, 3).astype('f'), bent.reshape(-1, 3).astype('f'), uv.reshape(-1, 2), tangents.reshape(-1, 4).astype('f'),
-                    indices.reshape(-1).astype(np.uint32))
+                    quads.reshape(-1).astype(np.uint32))
 
 
 def _sphere_points(rng: np.random.Generator, count: int, radii: np.ndarray, centre: np.ndarray, hollow: float = 0.55) -> np.ndarray:
