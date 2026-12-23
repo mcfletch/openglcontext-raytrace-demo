@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from typing import cast
 
 import numpy as np
 from OpenGLContext.scenegraph.surfaces import Maps
@@ -21,7 +22,7 @@ __all__ = ['ashlar', 'bay_tile', 'canal_bed', 'canal_wall', 'grass_lawn', 'highw
 def _wrapped_distance(coords: np.ndarray, period: float, offset: float = 0.0) -> np.ndarray:
     """The distance of each of ``coords`` to the nearest multiple of ``period`` (plus ``offset``)."""
     shifted = (coords - offset) % period
-    return np.minimum(shifted, period - shifted)
+    return cast('np.ndarray', np.minimum(shifted, period - shifted))
 
 
 def _discs(size: tuple[int, int], spots: np.ndarray, blur: float) -> np.ndarray:

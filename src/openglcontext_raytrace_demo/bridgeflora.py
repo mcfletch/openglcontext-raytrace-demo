@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 from OpenGLContext.scenegraph import surfaces
@@ -153,7 +153,7 @@ def _fbm(rng: np.random.Generator, shape: tuple[int, int], cell: float, octaves:
 
 def _smooth(a: float, b: float, x: np.ndarray) -> np.ndarray:
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
+    return cast('np.ndarray', t * t * (3.0 - 2.0 * t))
 
 
 def lawn_maps(extent: tuple[float, float] = (12.0, 8.0), px_per_m: float = 80.0, seed: int = 51, *, edge: float = 0.0,

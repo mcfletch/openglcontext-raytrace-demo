@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from typing import cast
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -37,7 +38,7 @@ def _spray(alpha: np.ndarray, rng: np.random.Generator, softness: float = 1.8) -
     soft = np.asarray(image.filter(ImageFilter.GaussianBlur(softness)), 'f4') / 255.0
     wide = np.asarray(image.filter(ImageFilter.GaussianBlur(softness * 4.0)), 'f4') / 255.0
     speckle = rng.random(alpha.shape).astype('f4')
-    return np.clip(soft * 1.4 - 0.2 * speckle + 0.35 * wide * (speckle > 0.8), 0.0, 1.0)
+    return cast('np.ndarray', np.clip(soft * 1.4 - 0.2 * speckle + 0.35 * wide * (speckle > 0.8), 0.0, 1.0))
 
 
 def graffiti(seed: int = 0, size: tuple[int, int] = (1024, 512), word: str | None = None) -> Image.Image:

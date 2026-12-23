@@ -6,6 +6,7 @@ made where a camera path comes near (:func:`eye_samples`, :func:`tuft_points`), 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
+from typing import cast
 
 import numpy as np
 
@@ -75,7 +76,7 @@ def shade_lift(x: np.ndarray, span: tuple[float, float], lift: float = 2.2, feat
     inside = np.clip(np.minimum(x - span[0], span[1] - x) / max(feather, 1e-6) + 0.5, 0.0, 1.0)
     inside = inside * inside * (3.0 - 2.0 * inside)
     gain = np.array([0.75, 1.0, 0.75]) * lift
-    return 1.0 + inside[:, None] * (gain[None, :] - 1.0)
+    return cast('np.ndarray', 1.0 + inside[:, None] * (gain[None, :] - 1.0))
 
 
 def _profile() -> list[tuple[float, float]]:

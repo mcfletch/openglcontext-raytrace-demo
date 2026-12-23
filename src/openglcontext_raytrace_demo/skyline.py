@@ -204,7 +204,9 @@ class Skyline:
         key = (wall, cell, level)
         if key not in self._kits:
             self._kits[key] = FacadeKit(self.atlas)
-        return self._kits[key]
+        kit = self._kits[key]
+        assert isinstance(kit, FacadeKit), 'a kit read back from the cache is not built on'
+        return kit
 
     def _build(self, seed: int, detail: float) -> None:
         rooftop = self.m['steel_dark']

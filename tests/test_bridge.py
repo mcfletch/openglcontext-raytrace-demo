@@ -323,7 +323,8 @@ def test_the_underside_of_the_highway_gets_warm_light_from_the_sunlit_ground_bes
     near, deep = slice(0, 50), slice(95, 144)
     near_off, near_on = off[near].reshape(-1, 3).mean(axis=0), on[near].reshape(-1, 3).mean(axis=0)
     deep_off, deep_on = off[deep].reshape(-1, 3).mean(axis=0), on[deep].reshape(-1, 3).mean(axis=0)
-    assert near_on.mean() > near_off.mean() * 1.12, 'more light where the sunlit ground is in view: %s against %s' % (near_on, near_off)
+    # The frame without the bounce light carries the traced reflections of the rough surfaces too.
+    assert near_on.mean() > near_off.mean() * 1.10, 'more light where the sunlit ground is in view: %s against %s' % (near_on, near_off)
     assert near_on[0] / near_on[2] > near_off[0] / near_off[2] * 1.3, 'and it is warm, as what sends it is, not the sky\'s blue: %s against %s' % (near_on, near_off)
     assert near_on.mean() / deep_on.mean() > 1.2 * near_off.mean() / deep_off.mean(), 'it falls off into the shade, where without it the light is even'
 

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Optional
+from typing import Optional, cast
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -159,7 +159,7 @@ class _Body:
             return np.zeros(len(self.z))
         a, b = spec.bed
         ramp = 0.012
-        return np.clip((self.fractions - a) / ramp, 0, 1) * np.clip((b - self.fractions) / ramp, 0, 1)
+        return cast('np.ndarray', np.clip((self.fractions - a) / ramp, 0, 1) * np.clip((b - self.fractions) / ramp, 0, 1))
 
     def _ring(self, i: int) -> np.ndarray:
         spec = self.spec
@@ -364,7 +364,7 @@ def _police_white(body: _Body) -> np.ndarray:
     j = np.arange(points)
     half = np.where(j < HALF, j, points - j) / 2.0
     mid_f = ((body.fractions[:-1] + body.fractions[1:]) / 2.0)[:, None]
-    return (mid_f > 0.34) & (mid_f < 0.7) & (half >= 3)[None, :] & (half <= 5)[None, :] & np.ones((stations - 1, points), bool)
+    return cast('np.ndarray', (mid_f > 0.34) & (mid_f < 0.7) & (half >= 3)[None, :] & (half <= 5)[None, :] & np.ones((stations - 1, points), bool))
 
 
 def _interior(builder: kit.Builder, spec: CarSpec, body: _Body) -> None:

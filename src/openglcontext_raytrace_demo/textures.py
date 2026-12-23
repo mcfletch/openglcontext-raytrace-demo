@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Sequence
-from typing import NamedTuple
+from typing import NamedTuple, cast
 
 import numpy as np
 from OpenGLContext.scenegraph import surfaces
@@ -25,7 +25,7 @@ def _mask(size: tuple[int, int], draw: Callable[[ImageDraw.ImageDraw], None], bl
     draw(ImageDraw.Draw(image))
     if blur > 0.0:
         image = image.filter(ImageFilter.GaussianBlur(blur))
-    return np.asarray(image, 'f4') / 255.0
+    return cast('np.ndarray', np.asarray(image, 'f4') / 255.0)
 
 
 class Features(NamedTuple):
@@ -59,7 +59,7 @@ def _grain(shape: tuple[int, int], cells: int, seed: int, octaves: int = 4) -> n
 
 def _smooth(a: float, b: float, x: np.ndarray) -> np.ndarray:
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
+    return cast('np.ndarray', t * t * (3.0 - 2.0 * t))
 
 
 def _walk(rng: np.random.Generator, start: tuple[float, float], steps: int, step: float, wander: float,

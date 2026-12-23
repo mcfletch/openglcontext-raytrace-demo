@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 import numpy as np
 from OpenGLContext.scenegraph import basenodes, dusksky, surfaces
@@ -63,7 +63,7 @@ def _yaw(angle: float) -> tuple[float, float, float, float]:
 
 def _smooth(low: float, high: float, value: np.ndarray) -> np.ndarray:
     t = np.clip((value - low) / (high - low), 0.0, 1.0)
-    return t * t * (3.0 - 2.0 * t)
+    return cast('np.ndarray', t * t * (3.0 - 2.0 * t))
 
 
 def ground_height(x: np.ndarray, z: np.ndarray) -> np.ndarray:
