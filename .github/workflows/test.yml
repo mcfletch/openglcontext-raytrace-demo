@@ -42,6 +42,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --pre \
             "PyOpenGL @ git+https://github.com/mcfletch/pyopengl@${ENGINE_BRANCH}" \
+            "PyOpenGL-accelerate @ git+https://github.com/mcfletch/pyopengl@${ENGINE_BRANCH}#subdirectory=accelerate" \
             "pyjoltphysics @ git+https://github.com/mcfletch/pyjoltphysics@develop" \
             "OpenGLContext @ git+https://github.com/mcfletch/openglcontext@${ENGINE_BRANCH}"
 
@@ -70,6 +71,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --pre \
             "PyOpenGL @ git+https://github.com/mcfletch/pyopengl@${ENGINE_BRANCH}" \
+            "PyOpenGL-accelerate @ git+https://github.com/mcfletch/pyopengl@${ENGINE_BRANCH}#subdirectory=accelerate" \
             "pyjoltphysics @ git+https://github.com/mcfletch/pyjoltphysics@develop" \
             "OpenGLContext @ git+https://github.com/mcfletch/openglcontext@${ENGINE_BRANCH}"
           python -m pip install --pre ".[dev]"
@@ -95,6 +97,7 @@ jobs:
           python -m pip install --upgrade pip build
           python -m pip install --pre \
             "PyOpenGL @ git+https://github.com/mcfletch/pyopengl@${ENGINE_BRANCH}" \
+            "PyOpenGL-accelerate @ git+https://github.com/mcfletch/pyopengl@${ENGINE_BRANCH}#subdirectory=accelerate" \
             "pyjoltphysics @ git+https://github.com/mcfletch/pyjoltphysics@develop" \
             "OpenGLContext @ git+https://github.com/mcfletch/openglcontext@${ENGINE_BRANCH}"
           python -m build --sdist
